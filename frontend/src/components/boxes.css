@@ -246,8 +246,9 @@ thead .box-col-stock { z-index: 6; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 .box:has(.stock-search) { overflow: visible; }
-.box-header:has(.stock-search) { position: relative; }
-.stock-search { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; }
+/* Header must stack above the sticky table head, or the dropdown slides under it */
+.box-header:has(.stock-search) { position: relative; z-index: 30; }
+.stock-search { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .stock-search-input {
   width: min(calc(30ch + 26px), 50vw); box-sizing: border-box; padding: 6px 10px;
   background: rgba(255, 255, 255, 0.12); color: #f1f5f9;

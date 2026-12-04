@@ -55,20 +55,18 @@ export default function StockSearch() {
         const res = await fetch(`${base}/api/yahoo/all-quotes?exchange=${ex.code}`);
         if (!res.ok) throw new Error(ex.label);
         const data = await res.json();
-        return ((data.quotes ?? []) as { symbol: string; name?: string }[]).map(q => ({
+        const list = ((data.quotes ?? []) as { symbol: string; name?: string }[]).map(q => ({
           symbol: q.symbol,
           name: q.name || q.symbol,
           exchange: ex.code,
         }));
+        // Show hits from each exchange as soon as it arrives
+        setStocks(prev => [...prev, ...list]);
+        return list;
       })
     );
-    const all: SearchableStock[] = [];
-    const failed: string[] = [];
-    results.forEach((r, i) => {
-      if (r.status === "fulfilled") all.push(...r.value);
-      else failed.push(NORDIC_EXCHANGES[i].label);
-    });
-    setStocks(all);
+    const failed = results.flatMap((r, i) => (r.status === "rejected" ? [NORDIC_EXCHANGES[i].label] : []));
+    const all = results.flatMap(r => (r.status === "fulfilled" ? r.value : []));
     setFailedExchanges(failed);
     setLoading(false);
     // Allow a retry on next focus if everything failed
@@ -100,7 +98,7 @@ export default function StockSearch() {
       />
       {showResults && (
         <div className="stock-search-results" role="region" aria-live="polite" aria-label="Søkeresultater">
-          {loading && <div className="stock-search-status">Laster aksjer …</div>}
+          {loading && <div className="stock-search-status">Henter aksjer fra alle børsene …</div>}
           {!loading && failedExchanges.length > 0 && (
             <div className="stock-search-status">Fikk ikke hentet: {failedExchanges.join(", ")}</div>
           )}
