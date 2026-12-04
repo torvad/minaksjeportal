@@ -3,6 +3,7 @@ import "./boxes.css";
 import { useSortableData } from "../hooks/useSortableData";
 import { useFavorites } from "../context/FavoritesContext";
 import FavoriteStar from "./FavoriteStar";
+import StockSearch from "./StockSearch";
 
 interface FavoriteQuote {
   symbol: string;
@@ -117,6 +118,8 @@ export default function Favorites() {
           <button className="box-refresh-btn" onClick={fetchQuotes} disabled={loading}>↻</button>
         </div>
       </div>
+
+      <StockSearch />
 
       {loading && <div className="box-bar-wrap"><div className="box-bar-indeterminate" /></div>}
       {error && <div className="box-error">{error}</div>}

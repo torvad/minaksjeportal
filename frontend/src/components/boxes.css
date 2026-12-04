@@ -240,6 +240,28 @@ thead .box-col-stock { z-index: 6; }
 /* Short header labels only shown on narrow screens (see @media block below) */
 .th-label-short { display: none; }
 
+/* ── Stock search (favorites page) ── */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.stock-search { padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.stock-search-input {
+  width: 100%; box-sizing: border-box; padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.04); color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; font-size: 0.9rem;
+}
+.stock-search-input:focus { outline: 2px solid #f59e0b; outline-offset: 1px; border-color: transparent; }
+.stock-search-results { margin-top: 6px; }
+.stock-search-status { font-size: 0.8rem; color: #94a3b8; padding: 4px 2px; }
+.stock-search-list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.stock-search-item {
+  display: flex; align-items: center; gap: 8px; padding: 5px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04); min-width: 0;
+}
+.stock-search-item .box-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.stock-search-exchange { margin-left: auto; font-size: 0.75rem; color: #94a3b8; flex-shrink: 0; }
+
 /* ── Favorite star toggle ── */
 .favorite-star {
   background: none;
