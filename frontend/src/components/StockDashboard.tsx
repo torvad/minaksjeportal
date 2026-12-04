@@ -10,6 +10,7 @@ import FavoriteStar from "./FavoriteStar";
 import MoversDashboard from "./MoversDashboard";
 import CurrencyBar from "./CurrencyBar";
 import IndexBar from "./IndexBar";
+import { View, viewFromHash, viewToHash } from "./viewHash";
 import { FavoritesProvider } from "../context/FavoritesContext";
 import { useSortableData } from "../hooks/useSortableData";
 
@@ -139,8 +140,16 @@ function SourcePanel({ title, source, quotes, loading, error, lastUpdated, onRef
 }
 
 export default function StockDashboard() {
-  const [view, setView] = useState<"dashboard" | "screener" | "exchange" | "favorites">("dashboard");
-  const [exchange, setExchange] = useState("OSL");
+  const [view, setView] = useState<View>(() => viewFromHash(window.location.hash).view);
+  const [exchange, setExchange] = useState(() => viewFromHash(window.location.hash).exchange);
+
+  // Keep the active tab in the URL hash so a page refresh stays on the same tab
+  useEffect(() => {
+    const hash = viewToHash(view, exchange);
+    if (window.location.hash !== hash) {
+      history.replaceState(null, "", hash || window.location.pathname);
+    }
+  }, [view, exchange]);
   const [yfQuotes, setYfQuotes] = useState<StockQuote[]>([]);
   const [yfLoading, setYfLoading] = useState(false);
   const [yfError, setYfError] = useState("");
