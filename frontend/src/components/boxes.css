@@ -248,9 +248,9 @@ thead .box-col-stock { z-index: 6; }
 .box:has(.stock-search) { overflow: visible; }
 .stock-search { position: relative; margin: 0 12px 0 16px; margin-right: auto; }
 .stock-search-input {
-  width: calc(10ch + 26px); box-sizing: border-box; padding: 5px 10px;
-  background: rgba(255, 255, 255, 0.04); color: #e2e8f0;
-  border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; font-size: 0.9rem;
+  width: min(calc(30ch + 26px), 50vw); box-sizing: border-box; padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.12); color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 6px; font-size: 0.9rem;
 }
 .stock-search-input:focus { outline: 2px solid #f59e0b; outline-offset: 1px; border-color: transparent; }
 .stock-search-results {
