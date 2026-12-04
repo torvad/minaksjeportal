@@ -245,14 +245,20 @@ thead .box-col-stock { z-index: 6; }
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-.stock-search { padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.box:has(.stock-search) { overflow: visible; }
+.stock-search { position: relative; margin: 0 12px 0 16px; margin-right: auto; }
 .stock-search-input {
-  width: 100%; box-sizing: border-box; padding: 8px 12px;
+  width: calc(10ch + 26px); box-sizing: border-box; padding: 5px 10px;
   background: rgba(255, 255, 255, 0.04); color: #e2e8f0;
   border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; font-size: 0.9rem;
 }
 .stock-search-input:focus { outline: 2px solid #f59e0b; outline-offset: 1px; border-color: transparent; }
-.stock-search-results { margin-top: 6px; }
+.stock-search-results {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 20;
+  width: min(420px, 90vw); padding: 6px 10px;
+  background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
 .stock-search-status { font-size: 0.8rem; color: #94a3b8; padding: 4px 2px; }
 .stock-search-list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; }
 .stock-search-item {

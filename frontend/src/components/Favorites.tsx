@@ -111,6 +111,7 @@ export default function Favorites() {
           <span className="box-title">Favoritter</span>
           <span className="box-source">Din personlige liste · finance.yahoo.com</span>
         </div>
+        <StockSearch />
         <div className="box-header-right">
           {lastUpdated && !loading && (
             <span className="box-updated">{fmtTime(lastUpdated)}</span>
@@ -118,8 +119,6 @@ export default function Favorites() {
           <button className="box-refresh-btn" onClick={fetchQuotes} disabled={loading}>↻</button>
         </div>
       </div>
-
-      <StockSearch />
 
       {loading && <div className="box-bar-wrap"><div className="box-bar-indeterminate" /></div>}
       {error && <div className="box-error">{error}</div>}

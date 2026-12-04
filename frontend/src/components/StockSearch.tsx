@@ -88,7 +88,8 @@ export default function StockSearch() {
         id="stock-search-input"
         type="search"
         className="stock-search-input"
-        placeholder="Søk aksje i Oslo, Stockholm, København, Helsinki, Reykjavik …"
+        placeholder="Søk aksje …"
+        title="Søker i Oslo, Stockholm, København, Helsinki og Reykjavik"
         value={query}
         onFocus={loadStocks}
         onChange={e => {
