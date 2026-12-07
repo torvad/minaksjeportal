@@ -270,6 +270,49 @@ thead .box-col-stock { z-index: 6; }
 .stock-search-item .box-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .stock-search-exchange { margin-left: auto; font-size: 0.75rem; color: #94a3b8; flex-shrink: 0; }
 
+/* ── Clickable stock name → price chart ── */
+.stock-link {
+  background: none; border: none; padding: 0; font: inherit; color: inherit;
+  text-align: left; cursor: pointer; display: block; max-width: 100%;
+}
+.stock-link:hover { color: var(--box-hover-text, #fcd34d); text-decoration: underline; }
+.stock-link:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; border-radius: 2px; }
+
+.price-chart-dialog {
+  width: min(720px, 94vw); padding: 0; border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px; background: #0f172a; color: #e2e8f0;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.price-chart-dialog::backdrop { background: rgba(2, 6, 23, 0.7); }
+.price-chart { padding: 18px 20px 16px; }
+.price-chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.price-chart-title { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.price-chart-close {
+  background: none; border: none; color: #94a3b8; font-size: 1.6rem; line-height: 1;
+  cursor: pointer; padding: 0 4px;
+}
+.price-chart-close:hover, .price-chart-close:focus-visible { color: #fff; }
+.price-chart-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 12px 0 10px; }
+.price-chart-price { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.price-chart-date { font-size: 0.8rem; color: #94a3b8; }
+.price-chart-change { font-size: 0.9rem; font-weight: 600; }
+.price-chart-change.pos { color: #22c55e; }
+.price-chart-change.neg { color: #ef4444; }
+.price-chart-ranges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.price-chart-range {
+  background: rgba(255, 255, 255, 0.06); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px; padding: 4px 10px; font-size: 0.8rem; cursor: pointer;
+}
+.price-chart-range.active { background: #f59e0b; border-color: #f59e0b; color: #0f172a; font-weight: 600; }
+.price-chart-range:focus-visible { outline: 2px solid #fcd34d; outline-offset: 2px; }
+.price-chart-plot { position: relative; min-height: 220px; }
+.price-chart-plot svg { display: block; width: 100%; height: 260px; cursor: crosshair; }
+.price-chart-msg { padding: 90px 0; text-align: center; color: #94a3b8; font-size: 0.9rem; }
+.price-chart-axis { display: flex; justify-content: space-between; font-size: 0.75rem; color: #94a3b8; margin-top: 6px; }
+@media (max-width: 600px) {
+  .price-chart-plot svg { height: 200px; }
+}
+
 /* ── Favorite star toggle ── */
 .favorite-star {
   background: none;

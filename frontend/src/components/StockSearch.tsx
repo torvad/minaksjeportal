@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef } from "react";
 import FavoriteStar from "./FavoriteStar";
+import PriceChart from "./PriceChart";
 
 export interface SearchableStock {
   symbol: string;
@@ -44,6 +45,7 @@ export default function StockSearch() {
   const [loading, setLoading] = useState(false);
   const [failedExchanges, setFailedExchanges] = useState<string[]>([]);
   const loadStarted = useRef(false);
+  const [chartFor, setChartFor] = useState<SearchableStock | null>(null);
 
   const loadStocks = async () => {
     if (loadStarted.current) return;
@@ -110,7 +112,9 @@ export default function StockSearch() {
               {matches.map(s => (
                 <li key={s.symbol} className="stock-search-item">
                   <FavoriteStar symbol={s.symbol} name={s.name} exchange={s.exchange} />
-                  <span className="box-name">{s.name}</span>
+                  <button className="box-name stock-link" onClick={() => setChartFor(s)} title="Vis kursgraf">
+                    {s.name}
+                  </button>
                   <span className="box-symbol">{s.symbol}</span>
                   <span className="stock-search-exchange">{exchangeLabel(s.exchange)}</span>
                 </li>
@@ -118,6 +122,9 @@ export default function StockSearch() {
             </ul>
           )}
         </div>
+      )}
+      {chartFor && (
+        <PriceChart symbol={chartFor.symbol} name={chartFor.name} onClose={() => setChartFor(null)} />
       )}
     </div>
   );

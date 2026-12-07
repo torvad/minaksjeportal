@@ -4,6 +4,7 @@ import { useSortableData } from "../hooks/useSortableData";
 import { useFavorites } from "../context/FavoritesContext";
 import FavoriteStar from "./FavoriteStar";
 import StockSearch from "./StockSearch";
+import PriceChart from "./PriceChart";
 
 interface FavoriteQuote {
   symbol: string;
@@ -52,6 +53,7 @@ export default function Favorites() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [chartFor, setChartFor] = useState<{ symbol: string; name: string } | null>(null);
 
   const { sorted, handleSort, ind } = useSortableData(quotes, "", false);
 
@@ -189,7 +191,13 @@ export default function Favorites() {
                     <FavoriteStar symbol={q.symbol} name={nameFor(q.symbol)} exchange={exchangeFor(q.symbol)} />
                   </td>
                   <td className="box-col-stock">
-                    <span className="box-name">{nameFor(q.symbol)}</span>
+                    <button
+                      className="box-name stock-link"
+                      onClick={() => setChartFor({ symbol: q.symbol, name: nameFor(q.symbol) })}
+                      title="Vis kursgraf"
+                    >
+                      {nameFor(q.symbol)}
+                    </button>
                     <span className="box-symbol">{q.symbol}</span>
                   </td>
                   <td className="box-col-secondary">{fmt2(q.price)}</td>
@@ -223,6 +231,9 @@ export default function Favorites() {
           </tbody>
         </table>
       </div>
+      {chartFor && (
+        <PriceChart symbol={chartFor.symbol} name={chartFor.name} onClose={() => setChartFor(null)} />
+      )}
     </div>
   );
 }

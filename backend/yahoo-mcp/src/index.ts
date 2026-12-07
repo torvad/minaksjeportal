@@ -302,6 +302,48 @@ async function fetchMonthChangePercent(symbolList: string[]): Promise<Record<str
   return out;
 }
 
+// Interval per range keeps every chart at roughly 20–260 points
+export const PRICE_HISTORY_RANGES: Record<string, string> = {
+  "1mo": "1d",
+  "6mo": "1d",
+  "1y": "1d",
+  "5y": "1wk",
+  "10y": "1mo",
+};
+
+export interface PricePoint { t: number; close: number }
+
+// Daily/weekly/monthly closes for one symbol; empty list when Yahoo has no data.
+async function fetchPriceHistory(symbol: string, range: string): Promise<{ currency: string | null; points: PricePoint[] }> {
+  if (!sessionCrumb) await refreshSession();
+  const interval = PRICE_HISTORY_RANGES[range] ?? "1d";
+  const url = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`;
+
+  const doFetch = () => fetch(url, {
+    headers: {
+      "User-Agent": BROWSER_UA,
+      "Cookie": sessionCookie,
+      "Accept": "application/json, */*",
+      "Accept-Language": "en-US,en;q=0.9"
+    }
+  });
+
+  let res = await doFetch();
+  if (res.status === 401) { await refreshSession(); res = await doFetch(); }
+  if (!res.ok) throw new Error(`Yahoo chart error ${res.status}`);
+
+  const data = await safeJson(res);
+  const result = data?.chart?.result?.[0];
+  const timestamps: number[] = result?.timestamp ?? [];
+  const closes: Array<number | null> = result?.indicators?.quote?.[0]?.close ?? [];
+  const points: PricePoint[] = [];
+  timestamps.forEach((t, i) => {
+    const c = closes[i];
+    if (c != null && isFinite(c)) points.push({ t: t * 1000, close: c });
+  });
+  return { currency: result?.meta?.currency ?? null, points };
+}
+
 const server = new Server(
   { name: "yahoo-mcp", version: "0.1.0" },
   { capabilities: { tools: {} } }
@@ -740,6 +782,18 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         },
         required: ["symbols"]
       }
+    },
+    {
+      name: "get_price_history",
+      description: "Returns closing prices over time for one Yahoo Finance symbol. Range: 1mo, 6mo, 1y, 5y or 10y.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          symbol: { type: "string", description: "Yahoo Finance ticker, e.g. EQNR.OL" },
+          range: { type: "string", enum: Object.keys(PRICE_HISTORY_RANGES) }
+        },
+        required: ["symbol", "range"]
+      }
     }
   ]
 }));
@@ -1045,6 +1099,15 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const returns = await fetchHistoricalReturns(symbols);
     return {
       content: [{ type: "text", text: JSON.stringify({ returns, fetchedAt: Date.now() }, null, 2) }]
+    };
+  }
+
+  if (name === "get_price_history") {
+    const symbol = String((args as any)?.symbol ?? "");
+    const range = String((args as any)?.range ?? "1y");
+    const history = await fetchPriceHistory(symbol, range in PRICE_HISTORY_RANGES ? range : "1y");
+    return {
+      content: [{ type: "text", text: JSON.stringify({ symbol, range, ...history, fetchedAt: Date.now() }) }]
     };
   }
 

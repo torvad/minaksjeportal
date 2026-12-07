@@ -318,6 +318,24 @@ app.get("/api/yahoo/quotes-by-symbols", async (req: Request, res: Response) => {
   }
 });
 
+const PRICE_HISTORY_RANGES = new Set(["1mo", "6mo", "1y", "5y", "10y"]);
+
+app.get("/api/yahoo/price-history", async (req: Request, res: Response) => {
+  try {
+    if (!orchestrator) return res.status(503).json({ error: "Orchestrator not initialized" });
+    const symbol = String(req.query.symbol ?? "").trim();
+    const range = String(req.query.range ?? "1y");
+    if (!/^[A-Za-z0-9.-]{1,15}$/.test(symbol)) return res.status(400).json({ error: "Invalid symbol" });
+    if (!PRICE_HISTORY_RANGES.has(range)) return res.status(400).json({ error: "Invalid range" });
+    const result = await orchestrator.callTool("yahoo.get_price_history", { symbol, range });
+    const text = result.content?.[0]?.text;
+    if (!text) return res.status(500).json({ error: "No data returned" });
+    res.json(JSON.parse(text));
+  } catch (error) {
+    handleError(res, "Price history error", error);
+  }
+});
+
 app.get("/api/yahoo/historical-returns", async (req: Request, res: Response) => {
   try {
     if (!orchestrator) return res.status(503).json({ error: "Orchestrator not initialized" });
