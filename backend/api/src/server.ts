@@ -56,7 +56,9 @@ app.use(express.json());
 // force a fresh upstream call per request.
 const API_CACHE_TTL_MS = 5 * 60 * 1000;
 const API_CACHE_MAX = 500;
-const CACHE_KEY_PARAMS = ["exchange", "type", "symbols"];
+// Every query param a /api/yahoo/* route reads MUST be listed here, or different
+// requests share one cache entry (price-history once served one chart for all stocks).
+const CACHE_KEY_PARAMS = ["exchange", "type", "symbols", "symbol", "range"];
 const apiCache = new Map<string, { expires: number; body: unknown }>();
 // Requests for a key that is already being fetched wait for that fetch
 // instead of each firing their own Yahoo call. Resolves to undefined when
