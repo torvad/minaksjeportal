@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import "./StockDashboard.css";
 import "./boxes.css";
 import TopVolume from "./TopVolume";
@@ -11,6 +11,8 @@ import MoversDashboard from "./MoversDashboard";
 import CurrencyBar from "./CurrencyBar";
 import IndexBar from "./IndexBar";
 import { View, viewFromHash, viewToHash } from "./viewHash";
+import CompanyPage from "./CompanyPage";
+import CompanyLink from "./CompanyLink";
 import { FavoritesProvider } from "../context/FavoritesContext";
 import { useSortableData } from "../hooks/useSortableData";
 
@@ -121,7 +123,7 @@ function SourcePanel({ title, source, quotes, loading, error, lastUpdated, onRef
                     <FavoriteStar symbol={q.symbol} name={q.name} exchange={exchange} />
                   </td>
                   <td className="box-col-stock">
-                    <span className="box-name">{q.name}</span>
+                    <CompanyLink symbol={q.symbol} name={q.name} />
                     <span className="box-symbol">{q.symbol}</span>
                   </td>
                   <td className="box-col-secondary">{fmt2(q.price)}</td>
@@ -142,14 +144,37 @@ function SourcePanel({ title, source, quotes, loading, error, lastUpdated, onRef
 export default function StockDashboard() {
   const [view, setView] = useState<View>(() => viewFromHash(window.location.hash).view);
   const [exchange, setExchange] = useState(() => viewFromHash(window.location.hash).exchange);
+  const [companySymbol, setCompanySymbol] = useState(() => viewFromHash(window.location.hash).symbol);
+  // True once the user has navigated inside the app, so "Tilbake" can use browser history
+  const navigatedInApp = useRef(false);
 
   // Keep the active tab in the URL hash so a page refresh stays on the same tab
   useEffect(() => {
-    const hash = viewToHash(view, exchange);
+    const hash = viewToHash({ view, exchange, symbol: companySymbol });
     if (window.location.hash !== hash) {
       history.replaceState(null, "", hash || window.location.pathname);
     }
-  }, [view, exchange]);
+  }, [view, exchange, companySymbol]);
+
+  // Company links are plain #aksje-… links; follow them (and browser back/forward) here
+  useEffect(() => {
+    const onHashChange = () => {
+      navigatedInApp.current = true;
+      const next = viewFromHash(window.location.hash);
+      setView(next.view);
+      if (next.view === "exchange") setExchange(next.exchange);
+      setCompanySymbol(next.symbol);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  const goBack = () => {
+    if (navigatedInApp.current) history.back();
+    else { setView("dashboard"); setCompanySymbol(""); }
+  };
+
+  const showTab = (next: View) => { setView(next); setCompanySymbol(""); };
   const [yfQuotes, setYfQuotes] = useState<StockQuote[]>([]);
   const [yfLoading, setYfLoading] = useState(false);
   const [yfError, setYfError] = useState("");
@@ -198,21 +223,21 @@ export default function StockDashboard() {
           <nav className="exchange-tabs">
             <button
               className={`exchange-tab dashboard-tab${view === "dashboard" ? " active" : ""}`}
-              onClick={() => setView("dashboard")}
+              onClick={() => showTab("dashboard")}
             >
               Dashboard
             </button>
             <div className="tab-divider" />
             <button
               className={`exchange-tab favorites-tab${view === "favorites" ? " active" : ""}`}
-              onClick={() => setView("favorites")}
+              onClick={() => showTab("favorites")}
             >
               ★ Favoritter
             </button>
             <div className="tab-divider" />
             <button
               className={`exchange-tab screener-tab${view === "screener" ? " active" : ""}`}
-              onClick={() => setView("screener")}
+              onClick={() => showTab("screener")}
             >
               Screener
             </button>
@@ -220,7 +245,7 @@ export default function StockDashboard() {
             <select
               className={`exchange-select${view === "exchange" ? " active" : ""}`}
               value={view === "exchange" ? exchange : ""}
-              onChange={(e) => { setExchange(e.target.value); setView("exchange"); }}
+              onChange={(e) => { setExchange(e.target.value); showTab("exchange"); }}
               aria-label="Velg børs"
             >
               <option value="" disabled>Velg børs</option>
@@ -232,7 +257,11 @@ export default function StockDashboard() {
         </header>
 
         <div className="dashboard-body">
-          {view === "dashboard" ? (
+          {view === "company" ? (
+            <div className="panels-grid">
+              <CompanyPage symbol={companySymbol} onBack={goBack} />
+            </div>
+          ) : view === "dashboard" ? (
             <div className="panels-grid panels-grid--movers">
               <MoversDashboard />
             </div>

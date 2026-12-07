@@ -273,25 +273,36 @@ thead .box-col-stock { z-index: 6; }
 /* ── Clickable stock name → price chart ── */
 .stock-link {
   background: none; border: none; padding: 0; font: inherit; color: inherit;
-  text-align: left; cursor: pointer; display: block; max-width: 100%;
+  text-align: left; cursor: pointer; display: block; max-width: 100%; text-decoration: none;
 }
 .stock-link:hover { color: var(--box-hover-text, #fcd34d); text-decoration: underline; }
 .stock-link:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; border-radius: 2px; }
 
-.price-chart-dialog {
-  width: min(720px, 94vw); padding: 0; border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px; background: #0f172a; color: #e2e8f0;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+/* ── Company page ── */
+.company-page { overflow: auto; }
+.company-head { padding: 16px 20px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.company-back {
+  background: rgba(255, 255, 255, 0.06); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px; padding: 5px 12px; font-size: 0.85rem; cursor: pointer; margin-bottom: 12px;
 }
-.price-chart-dialog::backdrop { background: rgba(2, 6, 23, 0.7); }
-.price-chart { padding: 18px 20px 16px; }
-.price-chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.price-chart-title { margin: 0; font-size: 1.1rem; font-weight: 700; }
-.price-chart-close {
-  background: none; border: none; color: #94a3b8; font-size: 1.6rem; line-height: 1;
-  cursor: pointer; padding: 0 4px;
+.company-back:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+.company-back:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+.company-title-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.company-title { margin: 0; font-size: 1.4rem; font-weight: 700; color: #f1f5f9; }
+.company-title-row .box-symbol { display: inline; font-size: 0.8rem; }
+.company-quote { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
+.company-price { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #f1f5f9; }
+.company-change { font-size: 0.95rem; font-weight: 600; }
+.company-body { padding: 16px 20px 20px; max-width: 960px; }
+.company-stats {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px; margin: 20px 0 0;
 }
-.price-chart-close:hover, .price-chart-close:focus-visible { color: #fff; }
+.company-stat { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 8px 10px; }
+.company-stat dt { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+.company-stat dd { margin: 2px 0 0; font-size: 1rem; font-weight: 600; color: #e2e8f0; font-variant-numeric: tabular-nums; }
+.company-page .pos { color: #22c55e; }
+.company-page .neg { color: #ef4444; }
 .price-chart-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 12px 0 10px; }
 .price-chart-price { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .price-chart-date { font-size: 0.8rem; color: #94a3b8; }

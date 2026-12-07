@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import "./boxes.css";
+import CompanyLink from "./CompanyLink";
 import { useSortableData } from "../hooks/useSortableData";
 import FavoriteStar from "./FavoriteStar";
 
@@ -184,7 +185,7 @@ function MoverPanel({ title, tabKey, accent, quotes, loading, error, lastUpdated
                     <FavoriteStar symbol={q.symbol} name={q.name} exchange={q.exchange} />
                   </td>
                   <td className="box-col-stock">
-                    <span className="box-name" title={q.name}>{q.name}</span>
+                    <CompanyLink symbol={q.symbol} name={q.name} />
                     <span className="box-symbol">
                       <span className="box-flag">{EXCHANGE_FLAG[q.exchange] ?? ""}</span>
                       {q.symbol}

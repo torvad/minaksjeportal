@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import "./boxes.css";
+import CompanyLink from "./CompanyLink";
 import { useSortableData } from "../hooks/useSortableData";
 import FavoriteStar from "./FavoriteStar";
 
@@ -217,7 +218,7 @@ export default function Screener() {
                       <FavoriteStar symbol={s.symbol} name={s.name} exchange={s.exchange} />
                     </td>
                     <td className="box-col-stock">
-                      <span className="box-name" title={s.name}>{s.name}</span>
+                      <CompanyLink symbol={s.symbol} name={s.name} />
                       <span className="box-symbol">
                         <span className="box-flag" title={EXCHANGE_COUNTRY[s.exchange] ?? s.exchange}>{EXCHANGE_FLAG[s.exchange] ?? ""}</span>
                         {s.symbol}

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import "./boxes.css";
+import CompanyLink from "./CompanyLink";
 import { useSortableData } from "../hooks/useSortableData";
 
 interface FinancialStock {
@@ -123,7 +124,7 @@ export default function TopFinancials({ exchange = "OSL" }: { exchange?: string 
               return (
                 <tr key={s.symbol} className="box-row">
                   <td className="box-col-stock">
-                    <span className="box-name">{s.name}</span>
+                    <CompanyLink symbol={s.symbol} name={s.name} />
                     <span className="box-symbol">{s.symbol}</span>
                   </td>
                   <td className={`box-col-metric ${s.revenueGrowth !== null ? (revPos ? "pos" : "neg") : ""}`}>
