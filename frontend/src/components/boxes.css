@@ -249,6 +249,12 @@ thead .box-col-stock { z-index: 6; }
 /* Header must stack above the sticky table head, or the dropdown slides under it */
 .box-header:has(.stock-search) { position: relative; z-index: 30; }
 .stock-search { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+/* Narrow screens: no room to center between title and clock — give search its own row */
+@media (max-width: 720px) {
+  .box-header:has(.stock-search) { flex-wrap: wrap; row-gap: 8px; }
+  .stock-search { position: relative; left: auto; top: auto; transform: none; order: 3; flex: 1 0 100%; }
+  .stock-search-input { width: 100%; }
+}
 .stock-search-input {
   width: min(calc(30ch + 26px), 50vw); box-sizing: border-box; padding: 6px 10px;
   background: rgba(255, 255, 255, 0.12); color: #f1f5f9;
