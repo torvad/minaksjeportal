@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import "./boxes.css";
 import FavoriteStar from "./FavoriteStar";
 import CompanyLink from "./CompanyLink";
-import { SCENARIOS, ScenarioStock, Impact } from "./scenarios";
+import { SCENARIOS, ScenarioStock, Impact, averageChange, scenarioSpread, allScenarioSymbols } from "./scenarios";
 
 interface Quote {
   symbol: string;
@@ -109,24 +109,91 @@ function StockTable({ title, stocks, quotes }: { title: string; stocks: Scenario
   );
 }
 
+function fmtPct(v: number | null): string {
+  return v === null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`;
+}
+
+function pctClass(v: number | null): string {
+  return v === null ? "" : v >= 0 ? "pos" : "neg";
+}
+
+function ScenarioOverview({ quotes, error, onOpen }: {
+  quotes: Map<string, Quote>; error: string; onOpen: (id: string) => void;
+}) {
+  return (
+    <>
+      <section className="box scenario-intro" style={ACCENT}>
+        <h2 className="box-title">Scenarioer</h2>
+        <p className="scenario-muted">
+          Hva skjer med aksjene hvis noe inntreffer? «Spredning» er snittet for vinnerne minus snittet for taperne i dag.
+          Positivt tall betyr at markedet beveger seg i retning av scenarioet.
+        </p>
+        {error && <div className="box-error">{error}</div>}
+      </section>
+      {SCENARIOS.map(s => {
+        const w = averageChange(s.stocks, "winner", quotes);
+        const l = averageChange(s.stocks, "loser", quotes);
+        const spread = scenarioSpread(s, quotes);
+        const movers = s.stocks
+          .filter(st => quotes.has(st.symbol))
+          .sort((a, b) => Math.abs(quotes.get(b.symbol)!.changePercent) - Math.abs(quotes.get(a.symbol)!.changePercent))
+          .slice(0, 3);
+        return (
+          <article key={s.id} className="box scenario-card" style={ACCENT}>
+            <h2 className="box-title">{s.title}</h2>
+            <p className="scenario-reason">{s.summary}</p>
+            <dl className="scenario-stats">
+              <div><dt>Vinnere i dag</dt><dd className={pctClass(w)}>{fmtPct(w)}</dd></div>
+              <div><dt>Tapere i dag</dt><dd className={pctClass(l)}>{fmtPct(l)}</dd></div>
+              <div><dt>Spredning</dt><dd className={pctClass(spread)}>{fmtPct(spread)}</dd></div>
+            </dl>
+            {movers.length > 0 && (
+              <ul className="scenario-movers" aria-label="Største bevegelser i dag">
+                {movers.map(m => {
+                  const c = quotes.get(m.symbol)!.changePercent;
+                  return (
+                    <li key={m.symbol}>
+                      <span>{m.name} <span className="scenario-muted">({m.impact === "winner" ? "vinner" : "taper"})</span></span>
+                      <span className={pctClass(c)}>{fmtPct(c)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <button className="scenario-open" onClick={() => onOpen(s.id)}>
+              Åpne scenario ({s.stocks.length} aksjer) →
+            </button>
+          </article>
+        );
+      })}
+    </>
+  );
+}
+
 export default function Scenario() {
-  const scenario = SCENARIOS[0];
   const [quotes, setQuotes] = useState<Map<string, Quote>>(new Map());
   const [error, setError] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
-    const symbols = scenario.stocks.map(s => s.symbol).join(",");
+    const symbols = allScenarioSymbols().join(",");
     fetch(`${API}/api/yahoo/quotes-by-symbols?symbols=${encodeURIComponent(symbols)}`)
       .then(r => { if (!r.ok) throw new Error(); return r.json(); })
       .then(d => setQuotes(new Map((d.quotes ?? []).map((q: Quote) => [q.symbol, q]))))
       .catch(() => setError("Klarte ikke hente kurser. Selskapene vises likevel."));
-  }, [scenario]);
+  }, []);
+
+  const scenario = SCENARIOS.find(s => s.id === selectedId);
+  if (!scenario) {
+    return <ScenarioOverview quotes={quotes} error={error} onOpen={setSelectedId} />;
+  }
 
   const byImpact = (i: Impact) => scenario.stocks.filter(s => s.impact === i);
 
   return (
     <>
       <section className="box scenario-intro" style={ACCENT}>
+        <button className="scenario-back" onClick={() => setSelectedId(null)}>← Alle scenarioer</button>
         <details className="scenario-details">
           <summary><h2 className="box-title">Scenario: {scenario.title}</h2></summary>
           <p>{scenario.thesis}</p>

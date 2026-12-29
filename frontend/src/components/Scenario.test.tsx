@@ -7,6 +7,10 @@ function renderScenario() {
   return render(<FavoritesProvider><Scenario /></FavoritesProvider>);
 }
 
+function openFirst() {
+  fireEvent.click(screen.getAllByRole("button", { name: /Åpne scenario/ })[0]);
+}
+
 describe("Scenario", () => {
   beforeEach(() => {
     global.fetch = vi.fn((url: string) => {
@@ -22,15 +26,25 @@ describe("Scenario", () => {
     }) as unknown as typeof fetch;
   });
 
-  it("shows winners and losers with prices", async () => {
+  it("starts with a dashboard card per scenario", async () => {
     renderScenario();
+    expect(screen.getByRole("heading", { name: /Kraft blir mye dyrere/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Krigen med Iran tar slutt/ })).toBeInTheDocument();
+    expect(await screen.findByText("Norsk Hydro")).toBeInTheDocument();
+  });
+
+  it("opens a scenario with winners and losers, and goes back", async () => {
+    renderScenario();
+    openFirst();
     expect(screen.getByRole("heading", { name: /Kan tjene på det/ })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Kan tape på det/ })).toBeInTheDocument();
     expect(await screen.findByText("70.50")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Alle scenarioer/ }));
+    expect(screen.getByRole("heading", { name: "Scenarioer" })).toBeInTheDocument();
   });
 
   it("loads Brønnøysund data on demand", async () => {
     renderScenario();
+    openFirst();
     fireEvent.click(screen.getAllByRole("button", { name: "Vis selskapsinfo" })[0]);
     expect(await screen.findByText(/Eivind Kallevik/)).toBeInTheDocument();
   });
@@ -39,6 +53,7 @@ describe("Scenario", () => {
     global.fetch = vi.fn(() => Promise.resolve({ ok: false })) as unknown as typeof fetch;
     renderScenario();
     expect(await screen.findByText(/Klarte ikke hente kurser/)).toBeInTheDocument();
+    openFirst();
     expect(screen.getByText("Norsk Hydro")).toBeInTheDocument();
   });
 });
