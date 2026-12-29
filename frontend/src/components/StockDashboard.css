@@ -149,6 +149,8 @@
 }
 
 /* ── Card grid ── */
+.panels-grid.panels-grid--scenario { grid-template-rows: auto minmax(0, 1fr); }
+
 .panels-grid {
   flex: 1;
   min-height: 0;
@@ -165,6 +167,13 @@
 /* ── Responsive ── */
 @media (max-width: 700px) {
   .panels-grid { grid-template-columns: 1fr; }
+
+  .panels-grid.panels-grid--scenario {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    overflow-y: auto;
+  }
+  .panels-grid--scenario .box-table-wrap { overflow: visible; }
 
   .panels-grid--exchange {
     grid-template-rows: none;

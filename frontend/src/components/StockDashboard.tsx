@@ -278,7 +278,7 @@ export default function StockDashboard() {
               <Screener />
             </div>
           ) : view === "scenario" ? (
-            <div className="panels-grid">
+            <div className="panels-grid panels-grid--scenario">
               <Scenario />
             </div>
           ) : view === "favorites" ? (
