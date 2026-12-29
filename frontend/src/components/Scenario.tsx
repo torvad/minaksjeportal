@@ -127,11 +127,13 @@ export default function Scenario() {
   return (
     <>
       <section className="box scenario-intro" style={ACCENT}>
-        <h2 className="box-title">Scenario: {scenario.title}</h2>
-        <p>{scenario.thesis}</p>
-        <p className="scenario-muted">
-          AI-vurdering av selskapene og motargumenter mot scenarioet kommer i neste versjon.
-        </p>
+        <details className="scenario-details">
+          <summary><h2 className="box-title">Scenario: {scenario.title}</h2></summary>
+          <p>{scenario.thesis}</p>
+          <p className="scenario-muted">
+            AI-vurdering av selskapene og motargumenter mot scenarioet kommer i neste versjon.
+          </p>
+        </details>
         {error && <div className="box-error">{error}</div>}
       </section>
       <StockTable title="Kan tjene på det" stocks={byImpact("winner")} quotes={quotes} />

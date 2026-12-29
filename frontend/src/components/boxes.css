@@ -616,7 +616,13 @@ thead .box-col-stock { z-index: 6; }
 
 /* Scenario tab */
 .scenario-intro { padding: 16px 18px; grid-column: 1 / -1; height: auto; }
-.scenario-intro h2 { margin: 0 0 8px; }
+.scenario-intro h2 { margin: 0; display: inline; }
+.scenario-details summary { cursor: pointer; list-style: none; }
+.scenario-details summary::-webkit-details-marker { display: none; }
+.scenario-details summary::after { content: " ▸ Les mer"; font-size: 0.78rem; color: #fbbf24; }
+.scenario-details[open] summary::after { content: " ▾ Skjul"; }
+.scenario-details summary:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+.scenario-details[open] summary { margin-bottom: 8px; }
 .scenario-intro p { margin: 0 0 8px; line-height: 1.5; color: #c4cdd9; max-width: 80ch; }
 .scenario-muted { font-size: 0.8rem; color: #8b95a5; }
 .scenario-reason { font-size: 0.78rem; color: #9aa4b2; white-space: normal; margin-top: 2px; line-height: 1.4; }
