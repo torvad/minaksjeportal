@@ -26,6 +26,7 @@ let orchestrator: Orchestrator | null = null;
 // parties from freely using this server as their own Yahoo Finance proxy.
 const ALLOWED_ORIGINS = [
   "https://minaksjeportal.com",
+  "https://minaksjeportal.vercel.app",
   "http://localhost:5173",
   "http://localhost:4173",
 ];
