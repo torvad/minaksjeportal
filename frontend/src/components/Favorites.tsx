@@ -64,7 +64,7 @@ export default function Favorites() {
     setLoading(true);
     setError("");
     try {
-      const base = import.meta.env.VITE_API_URL ?? "";
+      const base = "";
       const symbols = favorites.map(f => f.symbol).join(",");
       const [quotesRes, returnsRes] = await Promise.all([
         fetch(`${base}/api/yahoo/quotes-by-symbols?symbols=${encodeURIComponent(symbols)}`),

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeDividendMetrics, SECONDS_PER_DAY } from "./dividends.js";
+import { computeDividendMetrics, SECONDS_PER_DAY } from "./dividends";
 
 const NOW = 1_700_000_000; // arbitrary fixed "latest" timestamp
 

@@ -49,7 +49,7 @@ export default function StockSearch() {
     if (loadStarted.current) return;
     loadStarted.current = true;
     setLoading(true);
-    const base = import.meta.env.VITE_API_URL ?? "";
+    const base = "";
     const results = await Promise.allSettled(
       NORDIC_EXCHANGES.map(async ex => {
         const res = await fetch(`${base}/api/yahoo/all-quotes?exchange=${ex.code}`);

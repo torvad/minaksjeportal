@@ -1,17 +1,7 @@
-// Bypass corporate TLS inspection in local dev only — never disable certificate
-// validation in production, since every quote this server serves comes from an
-// HTTPS call to Yahoo Finance that would otherwise be trivially MITM-able.
-if (process.env.NODE_ENV !== 'production') {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
-}
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// Ported from backend/yahoo-mcp/src/index.ts — Yahoo Finance session + data fetching.
 
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import {
-  CallToolRequestSchema,
-  ListToolsRequestSchema
-} from "@modelcontextprotocol/sdk/types.js";
-import { SECONDS_PER_DAY, computeDividendMetrics } from "./dividends.js";
+import { SECONDS_PER_DAY, computeDividendMetrics } from "./dividends";
 
 const OSLO_STOCKS = [
   { symbol: "EQNR.OL", name: "Equinor", sector: "Energy" },
@@ -344,10 +334,6 @@ async function fetchPriceHistory(symbol: string, range: string): Promise<{ curre
   return { currency: result?.meta?.currency ?? null, points };
 }
 
-const server = new Server(
-  { name: "yahoo-mcp", version: "0.1.0" },
-  { capabilities: { tools: {} } }
-);
 
 async function fetchTopVolume(count = 15, exchange = "OSL"): Promise<any[]> {
   if (!sessionCrumb) await refreshSession();
@@ -664,142 +650,9 @@ async function fetchNordicScreener(type: ScreenerType = "quality"): Promise<any[
   return passed;
 }
 
-server.setRequestHandler(ListToolsRequestSchema, async () => ({
-  tools: [
-    {
-      name: "get_yahoo_quotes",
-      description: "Fetches real-time batch stock quotes from Yahoo Finance for all Oslo Børs stocks.",
-      inputSchema: { type: "object", properties: {}, required: [] }
-    },
-    {
-      name: "get_top_volume",
-      description: "Returns the top Oslo Børs equities by day volume today, using the Yahoo Finance screener.",
-      inputSchema: {
-        type: "object",
-        properties: {
-          count: { type: "number", description: "Number of stocks to return (default 15)" }
-        },
-        required: []
-      }
-    },
-    {
-      name: "get_top_yields",
-      description: "Returns the top Oslo Børs equities by dividend yield, using the Yahoo Finance screener.",
-      inputSchema: {
-        type: "object",
-        properties: {
-          count: { type: "number", description: "Number of stocks to return (default 10)" }
-        },
-        required: []
-      }
-    },
-    {
-      name: "get_top_pe",
-      description: "Returns the top Oslo Børs equities by P/E ratio (price-to-earnings), using the Yahoo Finance screener.",
-      inputSchema: {
-        type: "object",
-        properties: {
-          count: { type: "number", description: "Number of stocks to return (default 10)" }
-        },
-        required: []
-      }
-    },
-    {
-      name: "get_top_pb",
-      description: "Returns the top Oslo Børs equities by P/B ratio (price-to-book), using the Yahoo Finance screener.",
-      inputSchema: {
-        type: "object",
-        properties: {
-          count: { type: "number", description: "Number of stocks to return (default 10)" }
-        },
-        required: []
-      }
-    },
-    {
-      name: "get_all_oslo_quotes",
-      description: "Returns all equities for a given exchange with current price, change, and volume.",
-      inputSchema: { type: "object", properties: { exchange: { type: "string", description: "Exchange code e.g. OSL, STO, CSE" } }, required: [] }
-    },
-    {
-      name: "get_all_oslo_financials",
-      description: "Returns revenue growth, earnings growth, debt-to-equity and total debt for top stocks on a given exchange.",
-      inputSchema: { type: "object", properties: { exchange: { type: "string", description: "Exchange code e.g. OSL, STO, CSE" } }, required: [] }
-    },
-    {
-      name: "get_all_oslo_volume",
-      description: "Returns all equities on a given exchange sorted by turnover (price × volume).",
-      inputSchema: { type: "object", properties: { exchange: { type: "string", description: "Exchange code e.g. OSL, STO, CSE" } }, required: [] }
-    },
-    {
-      name: "get_all_oslo_valuation",
-      description: "Returns all equities on a given exchange with P/E, P/B, and dividend yield.",
-      inputSchema: { type: "object", properties: { exchange: { type: "string", description: "Exchange code e.g. OSL, STO, CSE" } }, required: [] }
-    },
-    {
-      name: "get_top_ps",
-      description: "Returns the top Oslo Børs equities by P/S ratio (price-to-sales), using the Yahoo Finance screener.",
-      inputSchema: {
-        type: "object",
-        properties: {
-          count: { type: "number", description: "Number of stocks to return (default 10)" }
-        },
-        required: []
-      }
-    },
-    {
-      name: "get_nordic_screener",
-      description: "Screens all Nordic exchanges. type: 'quality' (default), 'growth', or 'dividend'.",
-      inputSchema: { type: "object", properties: { type: { type: "string", description: "quality | growth | dividend" } }, required: [] }
-    },
-    {
-      name: "get_fx_rates",
-      description: "Returns the key currency rates against NOK (USD, EUR, SEK, DKK) with intraday and trailing 1-month change.",
-      inputSchema: { type: "object", properties: {}, required: [] }
-    },
-    {
-      name: "get_index_quotes",
-      description: "Returns the headline index for each Nordic exchange (OSEBX, OMXS30, OMXC25, OMXH25, OMXI15) with intraday change.",
-      inputSchema: { type: "object", properties: {}, required: [] }
-    },
-    {
-      name: "get_quotes_by_symbols",
-      description: "Fetches real-time quotes for an arbitrary list of Yahoo Finance symbols (e.g. for a watchlist).",
-      inputSchema: {
-        type: "object",
-        properties: {
-          symbols: { type: "array", items: { type: "string" }, description: "Yahoo Finance ticker symbols, e.g. EQNR.OL" }
-        },
-        required: ["symbols"]
-      }
-    },
-    {
-      name: "get_historical_returns",
-      description: "Returns trailing 1-month, 1-year, 3-year, 5-year and 10-year percentage price return, plus trailing-12-month dividend yield and its YoY change, for a list of Yahoo Finance symbols.",
-      inputSchema: {
-        type: "object",
-        properties: {
-          symbols: { type: "array", items: { type: "string" }, description: "Yahoo Finance ticker symbols, e.g. EQNR.OL" }
-        },
-        required: ["symbols"]
-      }
-    },
-    {
-      name: "get_price_history",
-      description: "Returns closing prices over time for one Yahoo Finance symbol. Range: 1mo, 6mo, 1y, 5y or 10y.",
-      inputSchema: {
-        type: "object",
-        properties: {
-          symbol: { type: "string", description: "Yahoo Finance ticker, e.g. EQNR.OL" },
-          range: { type: "string", enum: Object.keys(PRICE_HISTORY_RANGES) }
-        },
-        required: ["symbol", "range"]
-      }
-    }
-  ]
-}));
 
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const { name, arguments: args } = request.params;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function callYahoo(name: string, args: Record<string, any> = {}): Promise<unknown> {
 
   if (name === "get_top_volume") {
     const count = (args as any)?.count ?? 15;
@@ -818,9 +671,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         changePercent: (q.regularMarketChangePercent as number) ?? 0,
       };
     });
-    return {
-      content: [{ type: "text", text: JSON.stringify({ stocks, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { stocks, fetchedAt: Date.now() };
   }
 
   if (name === "get_yahoo_quotes") {
@@ -843,12 +694,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       };
     });
 
-    return {
-      content: [{
-        type: "text",
-        text: JSON.stringify({ quotes, source: "yahoo-finance", fetchedAt: Date.now() }, null, 2)
-      }]
-    };
+    return { quotes, source: "yahoo-finance", fetchedAt: Date.now() };
   }
 
   if (name === "get_top_yields") {
@@ -864,9 +710,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       change: (q.regularMarketChange as number) ?? 0,
       changePercent: (q.regularMarketChangePercent as number) ?? 0
     }));
-    return {
-      content: [{ type: "text", text: JSON.stringify({ stocks, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { stocks, fetchedAt: Date.now() };
   }
 
   if (name === "get_top_pe") {
@@ -885,9 +729,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         price: (q.regularMarketPrice as number) ?? 0,
         changePercent: (q.regularMarketChangePercent as number) ?? 0
       }));
-    return {
-      content: [{ type: "text", text: JSON.stringify({ stocks, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { stocks, fetchedAt: Date.now() };
   }
 
   if (name === "get_top_pb") {
@@ -906,9 +748,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         price: (q.regularMarketPrice as number) ?? 0,
         changePercent: (q.regularMarketChangePercent as number) ?? 0
       }));
-    return {
-      content: [{ type: "text", text: JSON.stringify({ stocks, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { stocks, fetchedAt: Date.now() };
   }
 
   if (name === "get_top_ps") {
@@ -956,17 +796,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         price: (q.regularMarketPrice as number) ?? 0,
         changePercent: (q.regularMarketChangePercent as number) ?? 0
       }));
-    return {
-      content: [{ type: "text", text: JSON.stringify({ stocks, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { stocks, fetchedAt: Date.now() };
   }
 
   if (name === "get_all_oslo_financials") {
     const exchange = (args as any)?.exchange ?? "OSL";
     const stocks = await fetchOsloFinancials(40, exchange);
-    return {
-      content: [{ type: "text", text: JSON.stringify({ stocks, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { stocks, fetchedAt: Date.now() };
   }
 
   if (name === "get_all_oslo_volume") {
@@ -983,9 +819,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         changePercent: (q.regularMarketChangePercent as number) ?? 0,
       }))
       .sort((a: any, b: any) => b.turnover - a.turnover);
-    return {
-      content: [{ type: "text", text: JSON.stringify({ stocks, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { stocks, fetchedAt: Date.now() };
   }
 
   if (name === "get_all_oslo_valuation") {
@@ -999,9 +833,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       dividendYield: (q.dividendYield as number | undefined) ?? null,
       changePercent: (q.regularMarketChangePercent as number) ?? 0,
     }));
-    return {
-      content: [{ type: "text", text: JSON.stringify({ stocks, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { stocks, fetchedAt: Date.now() };
   }
 
   if (name === "get_all_oslo_quotes") {
@@ -1016,17 +848,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       volume: (q.regularMarketVolume as number) ?? 0,
       previousClose: (q.regularMarketPreviousClose as number) ?? 0,
     }));
-    return {
-      content: [{ type: "text", text: JSON.stringify({ quotes, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { quotes, fetchedAt: Date.now() };
   }
 
   if (name === "get_nordic_screener") {
     const screenerType = ((args as any)?.type ?? "quality") as ScreenerType;
     const stocks = await fetchNordicScreener(screenerType);
-    return {
-      content: [{ type: "text", text: JSON.stringify({ stocks, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { stocks, fetchedAt: Date.now() };
   }
 
   if (name === "get_fx_rates") {
@@ -1048,9 +876,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         monthChangePercent: monthChanges[p.symbol] ?? null,
       };
     });
-    return {
-      content: [{ type: "text", text: JSON.stringify({ rates, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { rates, fetchedAt: Date.now() };
   }
 
   if (name === "get_index_quotes") {
@@ -1066,15 +892,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         changePercent: (q.regularMarketChangePercent as number) ?? 0,
       };
     });
-    return {
-      content: [{ type: "text", text: JSON.stringify({ indices, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { indices, fetchedAt: Date.now() };
   }
 
   if (name === "get_quotes_by_symbols") {
     const symbols = ((args as any)?.symbols ?? []) as string[];
     if (symbols.length === 0) {
-      return { content: [{ type: "text", text: JSON.stringify({ quotes: [], fetchedAt: Date.now() }, null, 2) }] };
+      return { quotes: [], fetchedAt: Date.now() };
     }
     const raw = await fetchQuotesForSymbols(symbols);
     const quotes = raw.map((q: any) => ({
@@ -1086,41 +910,24 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       volume: (q.regularMarketVolume as number) ?? 0,
       previousClose: (q.regularMarketPreviousClose as number) ?? 0,
     }));
-    return {
-      content: [{ type: "text", text: JSON.stringify({ quotes, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { quotes, fetchedAt: Date.now() };
   }
 
   if (name === "get_historical_returns") {
     const symbols = ((args as any)?.symbols ?? []) as string[];
     if (symbols.length === 0) {
-      return { content: [{ type: "text", text: JSON.stringify({ returns: [], fetchedAt: Date.now() }, null, 2) }] };
+      return { returns: [], fetchedAt: Date.now() };
     }
     const returns = await fetchHistoricalReturns(symbols);
-    return {
-      content: [{ type: "text", text: JSON.stringify({ returns, fetchedAt: Date.now() }, null, 2) }]
-    };
+    return { returns, fetchedAt: Date.now() };
   }
 
   if (name === "get_price_history") {
     const symbol = String((args as any)?.symbol ?? "");
     const range = String((args as any)?.range ?? "1y");
     const history = await fetchPriceHistory(symbol, range in PRICE_HISTORY_RANGES ? range : "1y");
-    return {
-      content: [{ type: "text", text: JSON.stringify({ symbol, range, ...history, fetchedAt: Date.now() }) }]
-    };
+    return { symbol, range, ...history, fetchedAt: Date.now() };
   }
 
   throw new Error(`Unknown tool: ${name}`);
-});
-
-async function main() {
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-  console.error("yahoo-mcp server running on stdio");
 }
-
-main().catch((error) => {
-  console.error("Fatal error:", error);
-  process.exit(1);
-});

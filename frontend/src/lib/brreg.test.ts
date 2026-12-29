@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { isValidOrgnr, toBrregCompany, fetchBrregCompany } from "./brreg.js";
+import { isValidOrgnr, toBrregCompany, fetchBrregCompany } from "./brreg";
 
 describe("isValidOrgnr", () => {
   it("accepts nine digits only", () => {

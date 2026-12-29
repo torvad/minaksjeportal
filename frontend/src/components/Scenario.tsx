@@ -17,7 +17,7 @@ interface BrregCompany {
   roles: { role: string; name: string }[];
 }
 
-const API = import.meta.env.VITE_API_URL ?? "";
+const API = "";
 
 const ACCENT = {
   '--box-c1': '#f59e0b',

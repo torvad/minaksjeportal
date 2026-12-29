@@ -20,7 +20,7 @@ export default function IndexBar() {
 
   const fetchIndices = useCallback(async () => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL ?? ""}/api/yahoo/indices`);
+      const res = await fetch(`/api/yahoo/indices`);
       if (!res.ok) throw new Error(`API error ${res.status}`);
       const data = await res.json();
       setIndices(data.indices ?? []);

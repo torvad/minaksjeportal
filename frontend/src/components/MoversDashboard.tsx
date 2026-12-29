@@ -231,7 +231,7 @@ export default function MoversDashboard() {
     setLoading(true);
     setError("");
     try {
-      const base = import.meta.env.VITE_API_URL ?? "";
+      const base = "";
       const results = await Promise.allSettled(
         EXCHANGES.map(async (ex) => {
           const res = await fetch(`${base}/api/yahoo/all-quotes?exchange=${ex.code}`);

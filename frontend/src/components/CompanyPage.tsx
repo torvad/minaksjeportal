@@ -44,7 +44,7 @@ export default function CompanyPage({ symbol, onBack }: { symbol: string; onBack
     setQuote(null);
     setReturns(null);
     setError("");
-    const base = import.meta.env.VITE_API_URL ?? "";
+    const base = "";
     const s = encodeURIComponent(symbol);
     Promise.allSettled([
       fetch(`${base}/api/yahoo/quotes-by-symbols?symbols=${s}`).then(r => (r.ok ? r.json() : Promise.reject())),

@@ -1,32 +1,40 @@
-# Stock Orchestrator
+# Minaksjeportal
 
 ## Project
-Nordic stock market dashboard. React frontend → Express API (port 4001) → 3 MCP servers: stock, yahoo, fmp.
+Nordic stock market dashboard. One Next.js app (frontend/) on Vercel: React UI + API route handlers.
 Exchanges: OSL (Oslo), STO (Stockholm), CSE (København), HEL (Helsinki), ICE (Reykjavik).
 
 ## Architecture
-- yahoo-mcp owns all screener, financials, volume, valuation and yield data
-- Session mutex in backend/yahoo-mcp/src/index.ts prevents concurrent Yahoo Finance auth races
+- frontend/src/lib/yahoo.ts owns all Yahoo Finance data (ported from the old yahoo-mcp server); `callYahoo(tool, args)`
+- frontend/src/lib/yahooRoutes.ts maps /api/yahoo/<route> URLs to tools and validates every query param
+- Session mutex in lib/yahoo.ts prevents concurrent Yahoo auth races (per warm serverless instance)
 - Exchange fallback chain: primary code → alt codes → region-only → []
 - Screener modes: quality, growth, dividend
+- Brønnøysund (data.brreg.no, free, Norway only) via /api/brreg/[orgnr] — lib/brreg.ts
+- The dashboard is a client-only SPA with hash routing (#screener, #scenario, #aksje-EQNR.OL)
 
 ## Key files
-- backend/api/src/server.ts — all REST routes
-- backend/yahoo-mcp/src/index.ts — Yahoo Finance session management and data fetching
+- frontend/src/app/api/yahoo/[route]/route.ts — Yahoo API
 - frontend/src/components/StockDashboard.tsx — tab and view state
-- frontend/src/components/Screener.tsx — screener UI
+- frontend/src/components/Scenario.tsx + scenarios.ts — scenario tab
 - frontend/src/components/boxes.css — shared box/table styling
 
 ## Permissions
 - Always allowed to edit any file in this project without asking
 
 ## Workflow
-- When asked to "deploy" the app, also commit and push the changes to GitHub (origin/main) as part of the same request — don't wait for a separate ask.
-- Run the test suite (frontend + backend) before deploying.
+- Run tests (`npm test` in frontend) before pushing.
+- Vercel deploys automatically: push to main → production, other branches → preview URL.
+- After every change, without asking: run tests, commit and push.
+- Local npm installs on the corporate network drop large downloads (ECONNRESET): fetch the tarball with
+  curl, `npm cache add <file>`, then `npm install --prefer-offline`. Run the app with `NODE_OPTIONS=--use-system-ca`.
 
 ## Traffic and quotas
 Most traffic is crawlers, and every uncached API call is a slow upstream Yahoo request.
-- backend/api/src/server.ts caches successful GET /api/yahoo/* JSON responses in memory for 5 minutes, keyed by full URL. New Yahoo routes get this automatically; keep the TTL short since prices must stay fresh.
+- Yahoo routes send `Cache-Control: s-maxage=300` so Vercel's CDN caches each URL for 5 minutes; Brreg 24h.
+- Main domain: minaksjeportal.no (minaksjeportal.com redirects to it via Vercel Domains).
 - frontend/public/robots.txt blocks known AI/scraper bots, /api/ and every URL with a query string (/*?).
-- The rate limiter (60 req/min per IP on /api/) stays as the last line of defence.
-- After every change, without asking: run tests, commit, push origin/main and deploy — backend with `flyctl deploy` (only if backend changed), frontend with `wrangler deploy`.
+- Rate limiting: Vercel Firewall (Bot Protection = Challenge, AI Bots = Deny, rate limit rule on /api/).
+
+## Not in scope (v1)
+- AI analysis in the scenario tab waits for: API key in Vercel env, model choice, daily cost cap, owner-only access.

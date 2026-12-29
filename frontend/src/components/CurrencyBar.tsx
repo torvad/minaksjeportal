@@ -27,7 +27,7 @@ export default function CurrencyBar() {
 
   const fetchRates = useCallback(async () => {
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL ?? ""}/api/yahoo/fx`);
+      const res = await fetch(`/api/yahoo/fx`);
       if (!res.ok) throw new Error(`API error ${res.status}`);
       const data = await res.json();
       setRates(data.rates ?? []);

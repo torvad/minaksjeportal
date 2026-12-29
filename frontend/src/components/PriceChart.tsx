@@ -32,7 +32,7 @@ export default function PriceChart({ symbol, name }: { symbol: string; name: str
     setLoading(true);
     setError("");
     setHover(null);
-    const base = import.meta.env.VITE_API_URL ?? "";
+    const base = "";
     fetch(`${base}/api/yahoo/price-history?symbol=${encodeURIComponent(symbol)}&range=${range}`)
       .then(async res => {
         if (!res.ok) throw new Error();

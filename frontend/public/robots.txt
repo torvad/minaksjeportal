@@ -30,4 +30,4 @@ Allow: /
 Disallow: /api/
 Disallow: /*?
 
-Sitemap: https://minaksjeportal.com/sitemap.xml
+Sitemap: https://minaksjeportal.no/sitemap.xml
