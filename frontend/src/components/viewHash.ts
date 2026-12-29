@@ -1,4 +1,4 @@
-export type View = "dashboard" | "screener" | "exchange" | "favorites" | "company";
+export type View = "dashboard" | "screener" | "scenario" | "exchange" | "favorites" | "company";
 
 export interface ViewState {
   view: View;
@@ -16,6 +16,7 @@ export function viewFromHash(hash: string): ViewState {
   const h = decodeURIComponent(hash.replace(/^#/, ""));
   if (h === "favoritter") return { ...DEFAULT, view: "favorites" };
   if (h === "screener") return { ...DEFAULT, view: "screener" };
+  if (h === "scenario") return { ...DEFAULT, view: "scenario" };
   const ex = /^bors-([A-Z]{3})$/.exec(h);
   if (ex && VALID_EXCHANGES.includes(ex[1])) return { ...DEFAULT, view: "exchange", exchange: ex[1] };
   const co = /^aksje-(.+)$/.exec(h);
@@ -27,6 +28,7 @@ export function viewToHash(state: ViewState): string {
   switch (state.view) {
     case "favorites": return "#favoritter";
     case "screener": return "#screener";
+    case "scenario": return "#scenario";
     case "exchange": return `#bors-${state.exchange}`;
     case "company": return companyHash(state.symbol);
     default: return "";

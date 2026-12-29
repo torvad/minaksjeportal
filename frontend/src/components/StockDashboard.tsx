@@ -6,6 +6,7 @@ import TopValuation from "./TopValuation";
 import TopFinancials from "./TopFinancials";
 import Screener from "./Screener";
 import Favorites from "./Favorites";
+import Scenario from "./Scenario";
 import FavoriteStar from "./FavoriteStar";
 import MoversDashboard from "./MoversDashboard";
 import CurrencyBar from "./CurrencyBar";
@@ -242,6 +243,13 @@ export default function StockDashboard() {
               Screener
             </button>
             <div className="tab-divider" />
+            <button
+              className={`exchange-tab screener-tab${view === "scenario" ? " active" : ""}`}
+              onClick={() => showTab("scenario")}
+            >
+              Scenario
+            </button>
+            <div className="tab-divider" />
             <select
               className={`exchange-select${view === "exchange" ? " active" : ""}`}
               value={view === "exchange" ? exchange : ""}
@@ -268,6 +276,10 @@ export default function StockDashboard() {
           ) : view === "screener" ? (
             <div className="panels-grid">
               <Screener />
+            </div>
+          ) : view === "scenario" ? (
+            <div className="panels-grid">
+              <Scenario />
             </div>
           ) : view === "favorites" ? (
             <div className="panels-grid">

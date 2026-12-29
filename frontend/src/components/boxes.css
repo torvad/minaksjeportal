@@ -613,3 +613,15 @@ thead .box-col-stock { z-index: 6; }
   .mover-panel--inactive { display: none; }
   .mover-panel--active { height: 100%; }
 }
+
+/* Scenario tab */
+.scenario-intro { padding: 16px 18px; grid-column: 1 / -1; height: auto; }
+.scenario-intro h2 { margin: 0 0 8px; }
+.scenario-intro p { margin: 0 0 8px; line-height: 1.5; color: #c4cdd9; max-width: 80ch; }
+.scenario-muted { font-size: 0.8rem; color: #8b95a5; }
+.scenario-reason { font-size: 0.78rem; color: #9aa4b2; white-space: normal; margin-top: 2px; line-height: 1.4; }
+.scenario-toggle { background: none; border: 0; padding: 4px 0; color: #fbbf24; cursor: pointer; font-size: 0.78rem; }
+.scenario-toggle:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+.scenario-brreg { font-size: 0.78rem; color: #c4cdd9; white-space: normal; padding: 4px 0 8px; }
+.scenario-brreg ul { margin: 4px 0; padding-left: 16px; }
+.scenario-brreg a { color: #fcd34d; }

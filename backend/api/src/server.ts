@@ -6,6 +6,7 @@ import { rateLimit } from "express-rate-limit";
 import path from "path";
 import { fileURLToPath } from "url";
 import { Orchestrator } from "./orchestrator.js";
+import { fetchBrregCompany, isValidOrgnr } from "./brreg.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, "../../../.env") });
@@ -375,6 +376,18 @@ app.get("/api/yahoo/top-pb", async (_req: Request, res: Response) => {
     res.json(JSON.parse(text));
   } catch (error) {
     handleError(res, "Top PB error", error);
+  }
+});
+
+app.get("/api/brreg/:orgnr", async (req: Request, res: Response) => {
+  try {
+    const orgnr = String(req.params.orgnr);
+    if (!isValidOrgnr(orgnr)) return res.status(400).json({ error: "Invalid orgnr" });
+    const company = await fetchBrregCompany(orgnr);
+    if (!company) return res.status(404).json({ error: "Not found" });
+    res.json(company);
+  } catch (error) {
+    handleError(res, "Brreg error", error);
   }
 });
 

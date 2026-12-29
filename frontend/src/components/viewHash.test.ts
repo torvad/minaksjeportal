@@ -5,7 +5,7 @@ const state = (view: any, exchange = 'OSL', symbol = '') => ({ view, exchange, s
 
 describe('viewHash', () => {
   it('round-trips every view', () => {
-    for (const s of [state('favorites'), state('screener'), state('exchange', 'STO'), state('company', 'OSL', 'NOVO-B.CO')]) {
+    for (const s of [state('favorites'), state('screener'), state('scenario'),state('exchange', 'STO'), state('company', 'OSL', 'NOVO-B.CO')]) {
       expect(viewFromHash(viewToHash(s))).toEqual(s);
     }
     expect(viewToHash(state('dashboard'))).toBe('');
