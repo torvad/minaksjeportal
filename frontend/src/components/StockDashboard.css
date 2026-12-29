@@ -169,11 +169,12 @@
   .panels-grid { grid-template-columns: 1fr; }
 
   .panels-grid.panels-grid--scenario {
-    grid-template-rows: none;
-    grid-auto-rows: auto;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
   }
-  .panels-grid--scenario .box-table-wrap { overflow: visible; }
+  .panels-grid--scenario > .box { flex: none; }
+  .panels-grid--scenario .box-table-wrap { overflow: visible; flex: none; max-height: none; height: auto; }
 
   .panels-grid--exchange {
     grid-template-rows: none;
