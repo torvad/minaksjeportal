@@ -105,7 +105,7 @@ function StockTable({ title, stocks, quotes, analysis, scenario }: {
         <div className="box-header-left"><h2 className="box-title">{title}</h2></div>
       </div>
       <div className="box-table-wrap">
-        <table className="box-table">
+        <table className="box-table mobile-cards">
           <thead>
             <tr>
               <th className="box-col-fav" />
@@ -136,8 +136,8 @@ function StockTable({ title, stocks, quotes, analysis, scenario }: {
                     )}
                     {isOpen && s.orgnr && <BrregDetails orgnr={s.orgnr} />}
                   </td>
-                  <td className="box-col-secondary">{q ? q.price.toFixed(2) : "—"}</td>
-                  <td className={`box-col-pct ${q ? (pos ? "pos" : "neg") : ""}`}>
+                  <td className="box-col-secondary" data-label="Kurs">{q ? q.price.toFixed(2) : "—"}</td>
+                  <td data-label="I dag" className={`box-col-pct ${q ? (pos ? "pos" : "neg") : ""}`}>
                     {q ? `${pos ? "+" : ""}${q.changePercent.toFixed(2)}%` : "—"}
                   </td>
                 </tr>

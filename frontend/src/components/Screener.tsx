@@ -172,7 +172,7 @@ export default function Screener() {
       </label>
 
       <div className="box-table-wrap">
-          <table className="box-table screener-table">
+          <table className="box-table mobile-cards">
             <thead>
               <tr>
                 <th className="box-col-fav" />

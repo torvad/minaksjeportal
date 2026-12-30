@@ -152,7 +152,9 @@
 /* Scenario cards expand in place, so rows size to content and the grid scrolls */
 .panels-grid.panels-grid--scenario {
   grid-template-rows: none;
-  grid-auto-rows: auto;
+  /* max-content, not auto: .box has min-height 0 + overflow hidden, so auto rows
+     would shrink to fit the viewport and an open card would overlap the next one */
+  grid-auto-rows: max-content;
   align-content: start;
   overflow-y: auto;
 }

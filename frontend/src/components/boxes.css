@@ -654,12 +654,12 @@ thead .box-col-stock { z-index: 6; }
 .scenario-tables .box-table-wrap { overflow: visible; }
 @media (max-width: 768px) { .scenario-tables { grid-template-columns: 1fr; } }
 
-/* Screener on mobile: each row becomes a card — name and track record on top
+/* Tables with .mobile-cards (screener, scenarios) on mobile: each row becomes a card — name and track record on top
    in full width, the numbers in a labelled 3-column grid underneath. */
 @media (max-width: 600px) {
-  .screener-table thead { display: none; }
-  .screener-table, .screener-table tbody { display: block; width: 100%; }
-  .screener-table tr.box-row {
+  .mobile-cards thead { display: none; }
+  .mobile-cards, .mobile-cards tbody { display: block; width: 100%; }
+  .mobile-cards tr.box-row {
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -667,18 +667,18 @@ thead .box-col-stock { z-index: 6; }
     padding: 12px 14px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
-  .screener-table tr.box-row > td {
+  .mobile-cards tr.box-row > td {
     display: block; position: static; width: auto; min-width: 0; max-width: none;
     padding: 0; border: 0; background: none; text-align: left; white-space: nowrap;
   }
-  .screener-table tr.box-row > td.box-col-stock { grid-column: 1 / -1; padding-right: 32px; white-space: normal; }
-  .screener-table tr.box-row > td.box-col-fav { position: absolute; top: 10px; right: 10px; }
-  .screener-table tr.box-row > td[data-label]::before {
+  .mobile-cards tr.box-row > td.box-col-stock { grid-column: 1 / -1; padding-right: 32px; white-space: normal; }
+  .mobile-cards tr.box-row > td.box-col-fav { position: absolute; top: 10px; right: 10px; }
+  .mobile-cards tr.box-row > td[data-label]::before {
     content: attr(data-label);
     display: block;
     font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.04em; color: #8b95a5;
   }
-  .screener-table .track-record { max-width: none; font-size: 0.8rem; }
+  .mobile-cards .track-record { max-width: none; font-size: 0.8rem; }
 }
 .screener-sort-mobile { display: none; }
 @media (max-width: 600px) {
