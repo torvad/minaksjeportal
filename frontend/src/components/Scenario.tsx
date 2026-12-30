@@ -3,7 +3,7 @@ import "./boxes.css";
 import FavoriteStar from "./FavoriteStar";
 import CompanyLink from "./CompanyLink";
 import { useTrackRecords, TrackRecordText } from "./TrackRecord";
-import { SCENARIOS, ScenarioStock, Impact, averageChange, scenarioSpread, allScenarioSymbols, Scenario as ScenarioT } from "./scenarios";
+import { SCENARIOS, ScenarioStock, averageChange, scenarioSpread, allScenarioSymbols, Scenario as ScenarioT } from "./scenarios";
 import { matchesScenario, isWeak, Quality, Sensitivity } from "../lib/scenarioAnalysis";
 
 interface Quote {
@@ -169,6 +169,9 @@ function HistorySupport({ scenario, analysis }: { scenario: ScenarioT; analysis?
     else contradicted++;
   }
   const qualities = scenario.stocks.map(st => analysis.get(st.symbol)?.quality).filter((q): q is Quality => !!q && q.total > 0);
+  if (backed + contradicted === 0 && qualities.length === 0) {
+    return <p className="scenario-muted">Historikk og regnskapstall er ikke tilgjengelig akkurat nå.</p>;
+  }
   const avgQuality = qualities.length ? qualities.reduce((a, q) => a + q.passed / q.total, 0) / qualities.length : null;
   return (
     <p className="scenario-support">
@@ -179,8 +182,9 @@ function HistorySupport({ scenario, analysis }: { scenario: ScenarioT; analysis?
   );
 }
 
-function ScenarioOverview({ quotes, analysis, error, onOpen }: {
-  quotes: Map<string, Quote>; analysis: Map<string, AnalysisMap>; error: string; onOpen: (id: string) => void;
+function ScenarioOverview({ quotes, analysis, error, openIds, onToggle }: {
+  quotes: Map<string, Quote>; analysis: Map<string, AnalysisMap>; error: string;
+  openIds: Set<string>; onToggle: (id: string) => void;
 }) {
   return (
     <>
@@ -200,8 +204,9 @@ function ScenarioOverview({ quotes, analysis, error, onOpen }: {
           .filter(st => quotes.has(st.symbol))
           .sort((a, b) => Math.abs(quotes.get(b.symbol)!.changePercent) - Math.abs(quotes.get(a.symbol)!.changePercent))
           .slice(0, 3);
+        const isOpen = openIds.has(s.id);
         return (
-          <article key={s.id} className="box scenario-card" style={ACCENT}>
+          <article key={s.id} className={`box scenario-card${isOpen ? " scenario-card--open" : ""}`} style={ACCENT}>
             <h2 className="box-title">{s.title}</h2>
             <p className="scenario-reason">{s.summary}</p>
             <dl className="scenario-stats">
@@ -223,9 +228,24 @@ function ScenarioOverview({ quotes, analysis, error, onOpen }: {
                 })}
               </ul>
             )}
-            <button className="scenario-open" onClick={() => onOpen(s.id)}>
-              Åpne scenario ({s.stocks.length} aksjer) →
+            <button className="scenario-open" aria-expanded={isOpen} aria-controls={`scenario-${s.id}`}
+              onClick={() => onToggle(s.id)}>
+              {isOpen ? "Skjul aksjer ▴" : `Vis aksjer (${s.stocks.length}) ▾`}
             </button>
+            {isOpen && (
+              <div id={`scenario-${s.id}`} className="scenario-expanded">
+                <p className="scenario-thesis">{s.thesis}</p>
+                <p className="scenario-muted">
+                  «Kvalitet» er seks sjekker fra regnskapet (hold musen over for detaljer). Tallet mot {s.driver.label} er
+                  hvor mange prosent aksjen i snitt har beveget seg per prosent endring i {s.driver.label} de siste to årene,
+                  målt uke for uke. ✓ betyr at historikken peker samme vei som scenarioet. Grunnlaget er Yahoo Finance.
+                </p>
+                <div className="scenario-tables">
+                  <StockTable title="Kan tjene på det" stocks={s.stocks.filter(st => st.impact === "winner")} quotes={quotes} analysis={analysis.get(s.id)} scenario={s} />
+                  <StockTable title="Kan tape på det" stocks={s.stocks.filter(st => st.impact === "loser")} quotes={quotes} analysis={analysis.get(s.id)} scenario={s} />
+                </div>
+              </div>
+            )}
           </article>
         );
       })}
@@ -236,7 +256,7 @@ function ScenarioOverview({ quotes, analysis, error, onOpen }: {
 export default function Scenario() {
   const [quotes, setQuotes] = useState<Map<string, Quote>>(new Map());
   const [error, setError] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [openIds, setOpenIds] = useState<Set<string>>(new Set());
   const [analysis, setAnalysis] = useState<Map<string, AnalysisMap>>(new Map());
 
   useEffect(() => {
@@ -253,35 +273,15 @@ export default function Scenario() {
         .then(r => { if (!r.ok) throw new Error(); return r.json(); })
         .then(d => setAnalysis(prev => new Map(prev).set(s.id,
           new Map((d.stocks ?? []).map((a: StockAnalysis) => [a.symbol, a])))))
-        .catch(() => {});
+        .catch(() => setAnalysis(prev => new Map(prev).set(s.id, new Map())));
     }
   }, []);
 
-  const scenario = SCENARIOS.find(s => s.id === selectedId);
-  if (!scenario) {
-    return <ScenarioOverview quotes={quotes} analysis={analysis} error={error} onOpen={setSelectedId} />;
-  }
+  const toggle = (id: string) => setOpenIds(prev => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
 
-  const byImpact = (i: Impact) => scenario.stocks.filter(s => s.impact === i);
-
-  return (
-    <>
-      <section className="box scenario-intro" style={ACCENT}>
-        <button className="scenario-back" onClick={() => setSelectedId(null)}>← Alle scenarioer</button>
-        <details className="scenario-details">
-          <summary><h2 className="box-title">Scenario: {scenario.title}</h2></summary>
-          <p>{scenario.thesis}</p>
-          <p className="scenario-muted">
-            «Kvalitet» er seks sjekker fra regnskapet (hold musen over for detaljer). Tallet mot {scenario.driver.label} er
-            hvor mange prosent aksjen i snitt har beveget seg per prosent endring i {scenario.driver.label} de siste to årene,
-            målt uke for uke. ✓ betyr at historikken peker samme vei som scenarioet. Grunnlaget er Yahoo Finance.
-            AI-vurdering og motargumenter kommer i neste versjon.
-          </p>
-        </details>
-        {error && <div className="box-error">{error}</div>}
-      </section>
-      <StockTable title="Kan tjene på det" stocks={byImpact("winner")} quotes={quotes} analysis={analysis.get(scenario.id)} scenario={scenario} />
-      <StockTable title="Kan tape på det" stocks={byImpact("loser")} quotes={quotes} analysis={analysis.get(scenario.id)} scenario={scenario} />
-    </>
-  );
+  return <ScenarioOverview quotes={quotes} analysis={analysis} error={error} openIds={openIds} onToggle={toggle} />;
 }

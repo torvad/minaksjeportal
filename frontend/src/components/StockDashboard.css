@@ -149,7 +149,13 @@
 }
 
 /* ── Card grid ── */
-.panels-grid.panels-grid--scenario { grid-template-rows: auto minmax(0, 1fr); }
+/* Scenario cards expand in place, so rows size to content and the grid scrolls */
+.panels-grid.panels-grid--scenario {
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  align-content: start;
+  overflow-y: auto;
+}
 
 .panels-grid {
   flex: 1;

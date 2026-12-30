@@ -616,13 +616,7 @@ thead .box-col-stock { z-index: 6; }
 
 /* Scenario tab */
 .scenario-intro { padding: 16px 18px; grid-column: 1 / -1; height: auto; }
-.scenario-intro h2 { margin: 0; display: inline; }
-.scenario-details summary { cursor: pointer; list-style: none; }
-.scenario-details summary::-webkit-details-marker { display: none; }
-.scenario-details summary::after { content: " ▸ Les mer"; font-size: 0.78rem; color: #fbbf24; }
-.scenario-details[open] summary::after { content: " ▾ Skjul"; }
-.scenario-details summary:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
-.scenario-details[open] summary { margin-bottom: 8px; }
+.scenario-intro h2 { margin: 0 0 4px; }
 .scenario-intro p { margin: 0 0 8px; line-height: 1.5; color: #c4cdd9; max-width: 80ch; }
 .scenario-muted { font-size: 0.8rem; color: #8b95a5; }
 .scenario-reason { font-size: 0.78rem; color: #9aa4b2; white-space: normal; margin-top: 2px; line-height: 1.4; }
@@ -639,10 +633,9 @@ thead .box-col-stock { z-index: 6; }
 .scenario-stats dd { margin: 2px 0 0; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .scenario-movers { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; color: #c4cdd9; }
 .scenario-movers li { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
-.scenario-open, .scenario-back { align-self: flex-start; background: none; border: 1px solid rgba(251,191,36,0.5); color: #fbbf24; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
-.scenario-back { border: 0; padding: 0 0 8px; }
+.scenario-open { align-self: flex-start; background: none; border: 1px solid rgba(251,191,36,0.5); color: #fbbf24; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 0.85rem; }
 .scenario-open:hover { background: rgba(251,191,36,0.1); }
-.scenario-open:focus-visible, .scenario-back:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+.scenario-open:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
 .scenario-card .pos { color: #4ade80; } .scenario-card .neg { color: #f87171; }
 .scenario-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .scenario-badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; cursor: help; }
@@ -653,3 +646,10 @@ thead .box-col-stock { z-index: 6; }
 .scenario-badge.weak { color: #9aa4b2; border-color: rgba(154,164,178,0.35); }
 .scenario-support .pos { color: #4ade80; } .scenario-support .neg { color: #f87171; }
 .track-record { font-size: 0.76rem; line-height: 1.45; color: #a8b3c2; white-space: normal; margin-top: 3px; max-width: 70ch; }
+.scenario-card--open { grid-column: 1 / -1; }
+.scenario-expanded { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.scenario-thesis { margin: 0; line-height: 1.5; color: #c4cdd9; max-width: 80ch; }
+.scenario-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.scenario-tables > .box { overflow: visible; }
+.scenario-tables .box-table-wrap { overflow: visible; }
+@media (max-width: 768px) { .scenario-tables { grid-template-columns: 1fr; } }

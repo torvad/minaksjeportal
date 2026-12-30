@@ -8,7 +8,7 @@ function renderScenario() {
 }
 
 function openFirst() {
-  fireEvent.click(screen.getAllByRole("button", { name: /Åpne scenario/ })[0]);
+  fireEvent.click(screen.getAllByRole("button", { name: /Vis aksjer/ })[0]);
 }
 
 describe("Scenario", () => {
@@ -33,13 +33,18 @@ describe("Scenario", () => {
     expect(await screen.findByText("Norsk Hydro")).toBeInTheDocument();
   });
 
-  it("opens a scenario with winners and losers, and goes back", async () => {
+  it("expands a scenario in place and collapses it again", async () => {
     renderScenario();
+    expect(screen.queryByRole("heading", { name: /Kan tjene på det/ })).not.toBeInTheDocument();
     openFirst();
     expect(screen.getByRole("heading", { name: /Kan tjene på det/ })).toBeInTheDocument();
     expect(await screen.findByText("70.50")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Alle scenarioer/ }));
-    expect(screen.getByRole("heading", { name: "Scenarioer" })).toBeInTheDocument();
+    // The dashboard stays: both cards are still there while one is open
+    expect(screen.getByRole("heading", { name: /Krigen med Iran tar slutt/ })).toBeInTheDocument();
+    const toggle = screen.getByRole("button", { name: /Skjul aksjer/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(toggle);
+    expect(screen.queryByRole("heading", { name: /Kan tjene på det/ })).not.toBeInTheDocument();
   });
 
   it("loads Brønnøysund data on demand", async () => {

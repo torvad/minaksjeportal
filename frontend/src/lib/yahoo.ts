@@ -625,6 +625,9 @@ async function fetchScenarioAnalysis(symbols: string[], driver: string) {
       sensitivity: sensitivity(history.points, driverHistory.points),
     };
   }));
+  // Yahoo throttling can make every lookup fail at once; throw so the route answers
+  // 500 and the CDN does not cache an empty analysis for an hour.
+  if (stocks.every(s => !s.quality && !s.sensitivity)) throw new Error("Scenario analysis: no data from Yahoo");
   return { driver, driverWeeks: driverHistory.points.length, stocks };
 }
 
