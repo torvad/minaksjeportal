@@ -18,6 +18,22 @@ beforeEach(() => {
 });
 
 describe('Screener', () => {
+  it('sorts with the mobile "Sorter etter" menu', async () => {
+    const stock = (symbol: string, name: string, roe: number) => ({
+      symbol, name, exchange: 'OSL', price: 10, changePercent: 0, peRatio: 10, revenueGrowth: 0.1,
+      earningsGrowth: null, returnOnEquity: roe, debtToEbitda: 1, netIncome: 1, dividendYield: null, payoutRatio: null, freeCashflow: null,
+    });
+    global.fetch = vi.fn((url: string) => Promise.resolve({ ok: true, json: () => Promise.resolve(
+      url.includes('screener') ? { stocks: [stock('A.OL', 'Lav ROE', 0.1), stock('B.OL', 'Høy ROE', 0.5)] } : { records: [] },
+    ) })) as unknown as typeof fetch;
+    const user = userEvent.setup();
+    renderScreener();
+    await screen.findByText('Lav ROE');
+    await user.selectOptions(screen.getByLabelText('Sorter etter'), 'returnOnEquity');
+    const names = screen.getAllByRole('link').map(a => a.textContent).filter(t => t?.includes('ROE'));
+    expect(names).toEqual(['Høy ROE', 'Lav ROE']);
+  });
+
   it('renders without crashing', () => {
     renderScreener();
     expect(screen.getByText('Kvalitet')).toBeInTheDocument();

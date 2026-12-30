@@ -156,8 +156,23 @@ export default function Screener() {
       {loading && <div className="box-bar-wrap"><div className="box-bar-indeterminate" /></div>}
       {error && <div className="box-error">{error}</div>}
 
+      {/* Column headers are hidden on mobile (rows become cards), so sorting gets its own control */}
+      <label className="screener-sort-mobile">
+        Sorter etter
+        <select defaultValue="revenueGrowth" onChange={e => handleSort(e.target.value as keyof ScreenerStock)}>
+          <option value="revenueGrowth">Omsetningsvekst</option>
+          <option value="returnOnEquity">ROE</option>
+          <option value="peRatio">P/E</option>
+          <option value="debtToEbitda">Gjeld/EBITDA</option>
+          {isDividend && <option value="dividendYield">Utbytte</option>}
+          {isGrowth && <option value="earningsGrowth">Resultatvekst</option>}
+          <option value="changePercent">Endring i dag</option>
+          <option value="name">Navn</option>
+        </select>
+      </label>
+
       <div className="box-table-wrap">
-          <table className="box-table">
+          <table className="box-table screener-table">
             <thead>
               <tr>
                 <th className="box-col-fav" />
@@ -227,21 +242,21 @@ export default function Screener() {
                       </span>
                       <TrackRecordText text={trackRecords.get(s.symbol)} />
                     </td>
-                    <td className="screener-col-exch">
+                    <td className="screener-col-exch" data-label="Marked">
                       <span className="screener-exch-badge" style={{ background: exchColor + "33", color: exchColor, borderColor: exchColor + "66" }}>
                         {s.exchange}
                       </span>
                     </td>
-                    <td className="box-col-metric" style={{ color: "#fcd34d" }}>{s.peRatio?.toFixed(1) ?? "—"}</td>
-                    <td className="box-col-metric pos">{fmtPct(s.revenueGrowth)}</td>
-                    {isGrowth && <td className="box-col-metric pos">{fmtPct(s.earningsGrowth)}</td>}
-                    <td className="box-col-metric pos">{fmtPct(s.returnOnEquity)}</td>
-                    <td className="box-col-metric">{s.debtToEbitda?.toFixed(2) ?? "—"}</td>
-                    {isDividend && <td className="box-col-metric" style={{ color: "#4ade80" }}>{fmtPct(s.dividendYield)}</td>}
-                    {isDividend && <td className="box-col-metric">{fmtPct(s.payoutRatio)}</td>}
-                    {!isDividend && <td className="box-col-metric">{fmtBig(s.netIncome)}</td>}
-                    <td className="box-col-secondary">{s.price.toFixed(2)}</td>
-                    <td className={`box-col-pct ${pos ? "pos" : "neg"}`}>
+                    <td className="box-col-metric" data-label="P/E" style={{ color: "#fcd34d" }}>{s.peRatio?.toFixed(1) ?? "—"}</td>
+                    <td className="box-col-metric pos" data-label="Omsetn.vekst">{fmtPct(s.revenueGrowth)}</td>
+                    {isGrowth && <td className="box-col-metric pos" data-label="Resultatvekst">{fmtPct(s.earningsGrowth)}</td>}
+                    <td className="box-col-metric pos" data-label="ROE">{fmtPct(s.returnOnEquity)}</td>
+                    <td className="box-col-metric" data-label="Gjeld/EBITDA">{s.debtToEbitda?.toFixed(2) ?? "—"}</td>
+                    {isDividend && <td className="box-col-metric" data-label="Utbytte" style={{ color: "#4ade80" }}>{fmtPct(s.dividendYield)}</td>}
+                    {isDividend && <td className="box-col-metric" data-label="Utbetaling">{fmtPct(s.payoutRatio)}</td>}
+                    {!isDividend && <td className="box-col-metric" data-label="Nettoinntekt">{fmtBig(s.netIncome)}</td>}
+                    <td className="box-col-secondary" data-label="Kurs">{s.price.toFixed(2)}</td>
+                    <td data-label="Endring" className={`box-col-pct ${pos ? "pos" : "neg"}`}>
                       {pos ? "+" : ""}{s.changePercent.toFixed(2)}%
                     </td>
                   </tr>
