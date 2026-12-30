@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./boxes.css";
 import FavoriteStar from "./FavoriteStar";
 import CompanyLink from "./CompanyLink";
+import { useTrackRecords, TrackRecordText } from "./TrackRecord";
 import { SCENARIOS, ScenarioStock, Impact, averageChange, scenarioSpread, allScenarioSymbols, Scenario as ScenarioT } from "./scenarios";
 import { matchesScenario, isWeak, Quality, Sensitivity } from "../lib/scenarioAnalysis";
 
@@ -97,6 +98,7 @@ function StockTable({ title, stocks, quotes, analysis, scenario }: {
   title: string; stocks: ScenarioStock[]; quotes: Map<string, Quote>; analysis?: AnalysisMap; scenario: ScenarioT;
 }) {
   const [open, setOpen] = useState<string | null>(null);
+  const trackRecords = useTrackRecords(stocks.map(s => s.symbol));
   return (
     <div className="box" style={ACCENT}>
       <div className="box-header">
@@ -124,6 +126,7 @@ function StockTable({ title, stocks, quotes, analysis, scenario }: {
                     <CompanyLink symbol={s.symbol} name={s.name} />
                     <span className="box-symbol">{s.symbol}</span>
                     <div className="scenario-reason">{s.reason}</div>
+                    <TrackRecordText text={trackRecords.get(s.symbol)} />
                     <AnalysisBadges stock={s} analysis={analysis?.get(s.symbol)} scenario={scenario} />
                     {s.orgnr && (
                       <button className="scenario-toggle" aria-expanded={isOpen}

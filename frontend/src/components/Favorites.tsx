@@ -5,6 +5,7 @@ import { useFavorites } from "../context/FavoritesContext";
 import FavoriteStar from "./FavoriteStar";
 import StockSearch from "./StockSearch";
 import CompanyLink from "./CompanyLink";
+import { useTrackRecords, TrackRecordText } from "./TrackRecord";
 
 interface FavoriteQuote {
   symbol: string;
@@ -55,6 +56,7 @@ export default function Favorites() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const { sorted, handleSort, ind } = useSortableData(quotes, "", false);
+  const trackRecords = useTrackRecords(favorites.map(f => f.symbol));
 
   const fetchQuotes = useCallback(async () => {
     if (favorites.length === 0) {
@@ -192,6 +194,7 @@ export default function Favorites() {
                   <td className="box-col-stock">
                     <CompanyLink symbol={q.symbol} name={nameFor(q.symbol)} />
                     <span className="box-symbol">{q.symbol}</span>
+                    <TrackRecordText text={trackRecords.get(q.symbol)} />
                   </td>
                   <td className="box-col-secondary">{fmt2(q.price)}</td>
                   <td className={`box-col-pct ${pos ? "pos" : "neg"}`}>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import "./boxes.css";
 import CompanyLink from "./CompanyLink";
+import { useTrackRecords, TrackRecordText } from "./TrackRecord";
 import { useSortableData } from "../hooks/useSortableData";
 import FavoriteStar from "./FavoriteStar";
 
@@ -83,6 +84,7 @@ export default function Screener() {
   const [error, setError] = useState("");
 
   const { sorted, handleSort, ind } = useSortableData(stocks, "revenueGrowth", false);
+  const trackRecords = useTrackRecords(stocks.map(s => s.symbol));
 
   const fetchAll = useCallback(async (type: ScreenerType) => {
     setLoading(true);
@@ -223,6 +225,7 @@ export default function Screener() {
                         <span className="box-flag" title={EXCHANGE_COUNTRY[s.exchange] ?? s.exchange}>{EXCHANGE_FLAG[s.exchange] ?? ""}</span>
                         {s.symbol}
                       </span>
+                      <TrackRecordText text={trackRecords.get(s.symbol)} />
                     </td>
                     <td className="screener-col-exch">
                       <span className="screener-exch-badge" style={{ background: exchColor + "33", color: exchColor, borderColor: exchColor + "66" }}>

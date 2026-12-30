@@ -3,6 +3,7 @@
 
 import { SECONDS_PER_DAY, computeDividendMetrics } from "./dividends";
 import { extractFundamentals, qualityChecks, sensitivity } from "./scenarioAnalysis";
+import { dividendsPerYear, summarizeTrackRecord } from "./trackRecord";
 
 const OSLO_STOCKS = [
   { symbol: "EQNR.OL", name: "Equinor", sector: "Energy" },
@@ -557,6 +558,58 @@ async function fetchQuoteSummary(symbol: string): Promise<any | null> {
   return d?.quoteSummary?.result?.[0] ?? null;
 }
 
+const REVENUE_TYPES = ["annualTotalRevenue", "annualOperatingRevenue", "annualRevenue", "annualTotalRevenueAsReported"];
+
+// Annual revenue + net income (Yahoo fundamentals-timeseries, ~4 years) and
+// dividends per complete calendar year (last 5) → one short summary sentence.
+async function fetchTrackRecord(symbol: string) {
+  if (!sessionCrumb) await refreshSession();
+  const now = new Date();
+  const currentYear = now.getUTCFullYear();
+  const firstDivYear = currentYear - 5;
+  const p1 = Math.floor(Date.UTC(currentYear - 6, 0, 1) / 1000), p2 = Math.floor(now.getTime() / 1000);
+  const tsUrl = () => `https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/${encodeURIComponent(symbol)}` +
+    `?type=${REVENUE_TYPES.join(",")},annualNetIncome,annualNetIncomeCommonStockholders&period1=${p1}&period2=${p2}&crumb=${encodeURIComponent(sessionCrumb)}`;
+  const headers = () => ({ "User-Agent": BROWSER_UA, "Cookie": sessionCookie, "Accept": "application/json" });
+
+  const getSeries = async () => {
+    let r = await fetch(tsUrl(), { headers: headers() });
+    if (r.status === 401) { await refreshSession(); r = await fetch(tsUrl(), { headers: headers() }); }
+    if (!r.ok) return { revenue: [], netIncome: [] };
+    const d = await safeJson(r);
+    const pick = (type: string) => {
+      const row = (d?.timeseries?.result ?? []).find((x: any) => x?.meta?.type?.[0] === type);
+      return ((row?.[type] ?? []) as any[])
+        .filter(p => p?.reportedValue?.raw != null && p?.asOfDate)
+        .map(p => ({ year: Number(String(p.asOfDate).slice(0, 4)), value: Number(p.reportedValue.raw) }));
+    };
+    // Yahoo files revenue under different names per company/region — take the first that has data
+    const firstWithData = (types: string[]) => types.map(pick).find(xs => xs.length > 0) ?? [];
+    return {
+      revenue: firstWithData(REVENUE_TYPES),
+      netIncome: firstWithData(["annualNetIncome", "annualNetIncomeCommonStockholders"]),
+    };
+  };
+
+  const getDividends = async () => {
+    const url = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=10y&interval=1mo&events=div`;
+    let r = await fetch(url, { headers: headers() });
+    if (r.status === 401) { await refreshSession(); r = await fetch(url, { headers: headers() }); }
+    if (!r.ok) return { dividends: [], years: [] };
+    const d = await safeJson(r);
+    const result = d?.chart?.result?.[0];
+    // Only claim "no dividend in year X" for years the price history actually covers
+    const firstTrade = result?.meta?.firstTradeDate ? new Date(result.meta.firstTradeDate * 1000).getUTCFullYear() + 1 : firstDivYear;
+    return dividendsPerYear(result?.events?.dividends, Math.max(firstDivYear, firstTrade), currentYear);
+  };
+
+  const [series, div] = await Promise.all([getSeries().catch(() => ({ revenue: [], netIncome: [] })), getDividends().catch(() => ({ dividends: [], years: [] }))]);
+  return {
+    symbol,
+    text: summarizeTrackRecord({ revenue: series.revenue, netIncome: series.netIncome, dividends: div.dividends, dividendYears: div.years }),
+  };
+}
+
 // Quality checks + 2-year weekly sensitivity to the scenario driver, per symbol.
 // One symbol failing never fails the whole response — it just comes back without data.
 async function fetchScenarioAnalysis(symbols: string[], driver: string) {
@@ -957,6 +1010,11 @@ export async function callYahoo(name: string, args: Record<string, any> = {}): P
     const range = String((args as any)?.range ?? "1y");
     const history = await fetchPriceHistory(symbol, range in PRICE_HISTORY_RANGES ? range : "1y");
     return { symbol, range, ...history, fetchedAt: Date.now() };
+  }
+
+  if (name === "get_track_records") {
+    const records = await Promise.all(((args?.symbols ?? []) as string[]).map(s => fetchTrackRecord(s).catch(() => ({ symbol: s, text: null }))));
+    return { records, fetchedAt: Date.now() };
   }
 
   if (name === "get_scenario_analysis") {

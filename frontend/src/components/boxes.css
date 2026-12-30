@@ -652,3 +652,4 @@ thead .box-col-stock { z-index: 6; }
 .scenario-support { margin: 0; font-size: 0.85rem; color: #c4cdd9; }
 .scenario-badge.weak { color: #9aa4b2; border-color: rgba(154,164,178,0.35); }
 .scenario-support .pos { color: #4ade80; } .scenario-support .neg { color: #f87171; }
+.track-record { font-size: 0.76rem; line-height: 1.45; color: #a8b3c2; white-space: normal; margin-top: 3px; max-width: 70ch; }
