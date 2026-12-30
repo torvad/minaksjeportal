@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { averageChange, scenarioSpread, allScenarioSymbols, SCENARIOS, Scenario } from "./scenarios";
 
 const s: Scenario = {
-  id: "t", title: "T", summary: "", thesis: "",
+  id: "t", title: "T", summary: "", thesis: "", driver: { symbol: "BZ=F", label: "olje", winnerSign: -1 },
   stocks: [
     { symbol: "A", name: "A", exchange: "OSL", impact: "winner", reason: "" },
     { symbol: "B", name: "B", exchange: "OSL", impact: "winner", reason: "" },

@@ -2,6 +2,7 @@
 // Ported from backend/yahoo-mcp/src/index.ts — Yahoo Finance session + data fetching.
 
 import { SECONDS_PER_DAY, computeDividendMetrics } from "./dividends";
+import { extractFundamentals, qualityChecks, sensitivity } from "./scenarioAnalysis";
 
 const OSLO_STOCKS = [
   { symbol: "EQNR.OL", name: "Equinor", sector: "Energy" },
@@ -304,9 +305,8 @@ export const PRICE_HISTORY_RANGES: Record<string, string> = {
 export interface PricePoint { t: number; close: number }
 
 // Daily/weekly/monthly closes for one symbol; empty list when Yahoo has no data.
-async function fetchPriceHistory(symbol: string, range: string): Promise<{ currency: string | null; points: PricePoint[] }> {
+async function fetchPriceHistory(symbol: string, range: string, interval = PRICE_HISTORY_RANGES[range] ?? "1d"): Promise<{ currency: string | null; points: PricePoint[] }> {
   if (!sessionCrumb) await refreshSession();
-  const interval = PRICE_HISTORY_RANGES[range] ?? "1d";
   const url = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`;
 
   const doFetch = () => fetch(url, {
@@ -543,6 +543,36 @@ async function fetchOsloFinancials(limit = 40, exchange = "OSL"): Promise<any[]>
 
   const results = await Promise.all(symbols.map(fetchOne));
   return results.filter(Boolean);
+}
+
+async function fetchQuoteSummary(symbol: string): Promise<any | null> {
+  if (!sessionCrumb) await refreshSession();
+  const modules = "financialData%2CdefaultKeyStatistics%2CsummaryDetail";
+  const mkUrl = () => `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}?modules=${modules}&formatted=false&crumb=${encodeURIComponent(sessionCrumb)}`;
+  const headers = () => ({ "User-Agent": BROWSER_UA, "Cookie": sessionCookie, "Accept": "application/json" });
+  let r = await fetch(mkUrl(), { headers: headers() });
+  if (r.status === 401) { await refreshSession(); r = await fetch(mkUrl(), { headers: headers() }); }
+  if (!r.ok) return null;
+  const d = await safeJson(r);
+  return d?.quoteSummary?.result?.[0] ?? null;
+}
+
+// Quality checks + 2-year weekly sensitivity to the scenario driver, per symbol.
+// One symbol failing never fails the whole response — it just comes back without data.
+async function fetchScenarioAnalysis(symbols: string[], driver: string) {
+  const driverHistory = await fetchPriceHistory(driver, "2y", "1wk").catch(() => ({ points: [] as PricePoint[] }));
+  const stocks = await Promise.all(symbols.map(async symbol => {
+    const [summary, history] = await Promise.all([
+      fetchQuoteSummary(symbol).catch(() => null),
+      fetchPriceHistory(symbol, "2y", "1wk").catch(() => ({ points: [] as PricePoint[] })),
+    ]);
+    return {
+      symbol,
+      quality: summary ? qualityChecks(extractFundamentals(summary)) : null,
+      sensitivity: sensitivity(history.points, driverHistory.points),
+    };
+  }));
+  return { driver, driverWeeks: driverHistory.points.length, stocks };
 }
 
 const NORDIC_EXCHANGES = ["OSL", "STO", "CSE", "HEL", "ICE"];
@@ -927,6 +957,11 @@ export async function callYahoo(name: string, args: Record<string, any> = {}): P
     const range = String((args as any)?.range ?? "1y");
     const history = await fetchPriceHistory(symbol, range in PRICE_HISTORY_RANGES ? range : "1y");
     return { symbol, range, ...history, fetchedAt: Date.now() };
+  }
+
+  if (name === "get_scenario_analysis") {
+    const analysis = await fetchScenarioAnalysis((args?.symbols ?? []) as string[], String(args?.driver));
+    return { ...analysis, fetchedAt: Date.now() };
   }
 
   throw new Error(`Unknown tool: ${name}`);

@@ -20,6 +20,15 @@ describe("resolveYahooRoute", () => {
     expect(resolveYahooRoute("price-history", q("symbol=EQNR.OL&range=99y"))).toEqual({ badRequest: "Invalid range" });
   });
 
+  it("scenario-analysis only accepts known drivers and caps symbols", () => {
+    expect(resolveYahooRoute("scenario-analysis", q("symbols=EQNR.OL&driver=BZ%3DF"))).toEqual({ tool: "get_scenario_analysis", args: { symbols: ["EQNR.OL"], driver: "BZ=F" } });
+    expect(resolveYahooRoute("scenario-analysis", q("symbols=EQNR.OL&driver=AAPL"))).toEqual({ badRequest: "Invalid driver" });
+    expect(resolveYahooRoute("scenario-analysis", q("driver=BZ%3DF"))).toEqual({ badRequest: "No symbols" });
+    const many = Array.from({ length: 40 }, (_, i) => `S${i}.OL`).join(",");
+    const r = resolveYahooRoute("scenario-analysis", q(`symbols=${many}&driver=TTF%3DF`));
+    expect(r && "args" in r && (r.args.symbols as string[]).length).toBe(25);
+  });
+
   it("returns null for unknown routes", () => {
     expect(resolveYahooRoute("nope", q())).toBeNull();
   });

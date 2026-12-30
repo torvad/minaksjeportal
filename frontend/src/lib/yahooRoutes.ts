@@ -5,6 +5,10 @@ const VALID_EXCHANGES = new Set(["OSL", "STO", "CSE", "HEL", "ICE"]);
 const VALID_SCREENER_TYPES = new Set(["quality", "growth", "dividend"]);
 const PRICE_HISTORY_RANGES = new Set(["1mo", "6mo", "1y", "5y", "10y"]);
 const SYMBOL_RE = /^[A-Za-z0-9.-]{1,15}$/;
+/** Brent crude and Dutch TTF gas — the only drivers a scenario may ask for. */
+export const SCENARIO_DRIVERS = new Set(["BZ=F", "TTF=F"]);
+/** Heavy routes (dozens of upstream calls) whose data changes slowly get a longer CDN cache. */
+export const SLOW_ROUTES = new Set(["scenario-analysis"]);
 
 export type YahooCall =
   | { tool: string; args: Record<string, unknown> }
@@ -53,6 +57,12 @@ export function resolveYahooRoute(route: string, q: URLSearchParams): YahooCall 
       if (!SYMBOL_RE.test(symbol)) return { badRequest: "Invalid symbol" };
       if (!PRICE_HISTORY_RANGES.has(range)) return { badRequest: "Invalid range" };
       return { tool: "get_price_history", args: { symbol, range } };
+    }
+    case "scenario-analysis": {
+      const s = symbols(q).slice(0, 25);
+      const driver = q.get("driver") || "";
+      if (!SCENARIO_DRIVERS.has(driver)) return { badRequest: "Invalid driver" };
+      return s.length ? { tool: "get_scenario_analysis", args: { symbols: s, driver } } : { badRequest: "No symbols" };
     }
     default: return null;
   }

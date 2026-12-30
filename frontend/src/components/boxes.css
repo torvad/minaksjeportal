@@ -644,3 +644,11 @@ thead .box-col-stock { z-index: 6; }
 .scenario-open:hover { background: rgba(251,191,36,0.1); }
 .scenario-open:focus-visible, .scenario-back:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
 .scenario-card .pos { color: #4ade80; } .scenario-card .neg { color: #f87171; }
+.scenario-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.scenario-badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; cursor: help; }
+.scenario-badge.good { color: #4ade80; border-color: rgba(74,222,128,0.4); }
+.scenario-badge.mid { color: #fbbf24; border-color: rgba(251,191,36,0.4); }
+.scenario-badge.bad { color: #f87171; border-color: rgba(248,113,113,0.4); }
+.scenario-support { margin: 0; font-size: 0.85rem; color: #c4cdd9; }
+.scenario-badge.weak { color: #9aa4b2; border-color: rgba(154,164,178,0.35); }
+.scenario-support .pos { color: #4ade80; } .scenario-support .neg { color: #f87171; }

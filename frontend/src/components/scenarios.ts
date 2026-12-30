@@ -17,6 +17,13 @@ export interface Scenario {
   /** One line for the dashboard card */
   summary: string;
   thesis: string;
+  /** Market price that drives the scenario; used to measure each stock's historical sensitivity */
+  driver: {
+    symbol: "BZ=F" | "TTF=F";
+    label: string;
+    /** +1: winners should rise when the driver rises. -1: winners should rise when it falls. */
+    winnerSign: 1 | -1;
+  };
   stocks: ScenarioStock[];
 }
 
@@ -29,6 +36,7 @@ export const SCENARIOS: Scenario[] = [
       "Etterspørselen etter strøm fra datasentre og AI vokser raskere enn ny kraftproduksjon og nett bygges ut. " +
       "Kraftprisene i Norden stiger varig, og selskap som eier produksjon eller bygger nett tjener på det. " +
       "Kraftkrevende industri uten langsiktige avtaler taper.",
+    driver: { symbol: "TTF=F", label: "gassprisen (TTF)", winnerSign: 1 },
     stocks: [
       { symbol: "NHY.OL", name: "Norsk Hydro", exchange: "OSL", impact: "winner", orgnr: "914778271",
         reason: "Stor eier av vannkraft; mer verdt når prisene stiger (men bruker også mye strøm selv)." },
@@ -62,6 +70,7 @@ export const SCENARIOS: Scenario[] = [
       "En varig våpenhvile eller fredsavtale fjerner frykten for brudd i oljeforsyningen gjennom Hormuzstredet. " +
       "Oljeprisen faller når risikopremien forsvinner, tankrater og forsikringspremier normaliseres, og " +
       "forsvarsaksjer mister noe av krigspremien. Flyselskap og industri som bruker mye drivstoff og gass får lavere kostnader.",
+    driver: { symbol: "BZ=F", label: "oljeprisen (Brent)", winnerSign: -1 },
     stocks: [
       { symbol: "NAS.OL", name: "Norwegian", exchange: "OSL", impact: "winner", orgnr: "965920358",
         reason: "Drivstoff er en av de største kostnadene; lavere oljepris slår rett inn på marginene." },

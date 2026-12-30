@@ -173,7 +173,7 @@
     flex-direction: column;
     overflow-y: auto;
   }
-  .panels-grid--scenario > .box { flex: none; }
+  .panels-grid--scenario > .box { flex: none; align-self: stretch; }
   .panels-grid--scenario .box-table-wrap { overflow: visible; flex: none; max-height: none; height: auto; }
 
   .panels-grid--exchange {
